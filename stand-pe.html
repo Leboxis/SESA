@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5f3ec">
+<title>Le Tinder du Placard · Service Sanitaire</title>
+<style>
+  :root{
+    --paper:#f5f3ec;
+    --ink:#1c2b25;
+    --card:#fffdf8;
+    --line:#e1ddd1;
+    --muted:#5d6d64;
+    --green-ink:#24674a;
+    --clay-ink:#933d22;
+    --green:#2f7d5d;
+    --green-soft:#e5f1ea;
+    --green-line:#bcd9c9;
+    --ochre:#a87424;
+    --ochre-soft:#faf1de;
+    --ochre-line:#e4cb96;
+    --clay:#b95736;
+    --clay-soft:#f8e9e1;
+    --clay-line:#eec4ae;
+    --radius:22px;
+    --ease-out:cubic-bezier(.23,1,.32,1);
+  }
+
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;min-height:100%;background:var(--paper);color:var(--ink);
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  *,*::before,*::after{-webkit-user-select:none;user-select:none}
+  svg,img{-webkit-user-drag:none;user-drag:none}
+  body{
+    font-family:"Trebuchet MS","Avenir Next",ui-rounded,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  button:disabled{cursor:default}
+  h1,h2,h3,p{margin:0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  #ripple{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}
+
+  .screen{display:none;position:relative;z-index:1}
+  .screen.active{display:flex}
+
+  /* ---------- ÉCRANS ACCUEIL & CLÔTURE ---------- */
+  #home,#closure{
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(14px,2.6vh,26px);
+    min-height:100dvh;
+    padding:calc(20px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  #home{background-image:radial-gradient(#e8e4d7 1px,transparent 1px);background-size:22px 22px}
+  .visually-hidden{display:none}
+  .brand{
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    font-weight:900;color:var(--green);
+  }
+  h1{
+    font-size:clamp(36px,7.4vw,66px);
+    line-height:1.03;
+    letter-spacing:-.035em;
+    font-weight:900;
+    max-width:14ch;
+  }
+  .subtitle{
+    font-size:clamp(15px,2.5vw,20px);
+    color:#40564b;
+    max-width:38ch;
+    font-weight:600;
+  }
+  .counter-badge{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--clay-soft);border:1.5px solid var(--clay-line);
+    border-radius:99px;padding:9px 20px;
+    font-weight:800;font-size:clamp(13px,2vw,16px);
+    color:#7d4632;
+  }
+  .counter-badge b{
+    font-size:clamp(24px,3.6vw,32px);color:var(--clay-ink);
+    font-variant-numeric:tabular-nums;line-height:1;
+  }
+  .flame{font-size:1.15em;line-height:1}
+
+  .launch{width:min(100%,540px);display:grid;gap:11px}
+  .launch button{
+    display:flex;align-items:center;gap:14px;text-align:left;
+    width:100%;min-height:78px;
+    background:var(--card);border:2px solid var(--line);
+    border-radius:20px;padding:12px 16px;
+    box-shadow:0 10px 24px rgba(28,43,37,.08);
+    transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out),border-color 160ms var(--ease-out);
+  }
+  .launch button:active{transform:scale(.98);box-shadow:0 5px 12px rgba(28,43,37,.08)}
+  .launch button:focus-visible{border-color:var(--green)}
+  .launch .ico{
+    width:56px;height:56px;flex:none;border-radius:15px;
+    background:var(--green-soft);display:grid;place-items:center;
+  }
+  .launch button[data-mode="sdb"] .ico{background:var(--ochre-soft)}
+  .launch button[data-mode="express"] .ico{background:var(--clay-soft)}
+  .launch .ico svg{width:48px;height:36px;display:block}
+  .launch .txt strong{display:block;font-size:clamp(17px,2.8vw,21px);letter-spacing:-.01em}
+  .launch .txt small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+
+  .reset-btn{
+    min-height:44px;padding:8px 14px;margin-top:2px;
+    font-size:12px;color:#7d8881;text-decoration:underline;
+  }
+  .reset-btn:focus-visible{outline-offset:0}
+
+  /* ---------- ÉCRAN JEU ---------- */
+  #game{
+    flex-direction:column;
+    height:100dvh;
+    padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+    gap:10px;
+  }
+  .game-head{
+    position:relative;width:min(100%,560px);margin:0 auto;
+    min-height:48px;display:flex;align-items:center;justify-content:center;
+  }
+  .back-btn{
+    position:absolute;left:0;top:50%;
+    transform:translateY(-50%);
+    width:48px;height:48px;padding:0;
+    background:var(--card);border:1.5px solid var(--line);
+    border-radius:50%;color:var(--ink);
+    display:grid;place-items:center;
+    transition:transform 160ms var(--ease-out),border-color 160ms var(--ease-out);
+  }
+  .back-btn svg{width:22px;height:22px;display:block}
+  .back-btn:active{transform:translateY(-50%) scale(.94)}
+  .back-btn:focus-visible{border-color:var(--green)}
+  .progress{width:min(100%,320px)}
+  .progress-track{height:8px;background:#e5e1d6;border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .3s var(--ease-out)}
+  .progress-label{margin-top:5px;font-size:12px;font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+
+  .stage{flex:1;min-height:0;display:grid;place-items:center;width:min(100%,560px);margin:0 auto}
+  .swipe-card{
+    position:relative;
+    width:100%;height:100%;max-height:620px;
+    transform-style:preserve-3d;
+    transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg)) rotateY(var(--flip,0deg));
+    transition:transform var(--dur,0ms) cubic-bezier(.22,.72,.2,1),opacity var(--dur,0ms) ease;
+    touch-action:none;
+    cursor:grab;
+    will-change:transform;
+  }
+  .swipe-card:active{cursor:grabbing}
+  @keyframes shakeWrong{
+    0%,100%{transform:translateX(0) rotateY(180deg)}
+    15%{transform:translateX(-9px) rotateY(180deg)}
+    30%{transform:translateX(8px) rotateY(180deg)}
+    45%{transform:translateX(-6px) rotateY(180deg)}
+    60%{transform:translateX(4px) rotateY(180deg)}
+    75%{transform:translateX(-2px) rotateY(180deg)}
+  }
+  .swipe-card.shake{animation:shakeWrong 500ms cubic-bezier(.23,1,.32,1)}
+  .face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 20px 44px rgba(28,43,37,.13);
+    padding:clamp(14px,2.4vw,24px);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .face.back{
+    transform:rotateY(180deg);overflow-y:auto;justify-content:center;text-align:center;
+    border-color:var(--answer-line);
+    --answer:var(--green);--answer-ink:var(--green-ink);
+    --answer-soft:var(--green-soft);--answer-line:var(--green-line);
+  }
+  .face.back[data-verdict="avoid"]{
+    --answer:var(--clay);--answer-ink:var(--clay-ink);
+    --answer-soft:var(--clay-soft);--answer-line:var(--clay-line);
+  }
+  .face.back[data-verdict="swap"]{
+    --answer:#95651e;--answer-ink:#7d5418;
+    --answer-soft:var(--ochre-soft);--answer-line:var(--ochre-line);
+  }
+  .face.back[data-verdict="ok"]{
+    --answer:var(--green);--answer-ink:var(--green-ink);
+    --answer-soft:var(--green-soft);--answer-line:var(--green-line);
+  }
+
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .zone-tag{
+    background:var(--green-soft);color:var(--green-ink);
+    border-radius:99px;padding:5px 12px;
+    font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .card-num{font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+  .art{
+    flex:1;min-height:0;display:grid;place-items:center;
+    background:#f7f4ea;border-radius:18px;
+    margin:clamp(8px,1.8vh,16px) 0;
+    padding:8px;
+  }
+  .art svg{width:min(94%,440px);height:auto;max-height:100%;display:block}
+  .obj-name{
+    font-size:clamp(21px,4.2vw,34px);line-height:1.12;
+    letter-spacing:-.025em;font-weight:900;text-align:center;
+  }
+  .card-hint{margin-top:5px;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}
+
+  .stamp{
+    position:absolute;left:50%;top:14%;
+    transform:translateX(-50%) rotate(-9deg);
+    border:4px solid;currentcolor:auto;
+    border-radius:12px;padding:5px 15px;
+    font-size:clamp(18px,3.2vw,28px);font-weight:900;
+    letter-spacing:.03em;text-transform:uppercase;
+    background:rgba(255,253,248,.9);
+    opacity:0;pointer-events:none;white-space:nowrap;
+  }
+  .stamp.ok{color:var(--green);border-color:var(--green)}
+  .stamp.avoid{color:var(--clay);border-color:var(--clay)}
+  .stamp.swap{color:var(--ochre);border-color:var(--ochre);top:40%;transform:translateX(-50%) rotate(5deg)}
+
+  /* verso réponse */
+  .back-top{display:flex;align-items:center;justify-content:center;gap:8px}
+  .back-tag{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .verdict{
+    display:inline-flex;align-items:center;gap:7px;
+    border:2px solid var(--answer);border-radius:99px;padding:6px 13px;
+    color:var(--answer-ink);background:var(--answer-soft);
+    font-weight:900;font-size:clamp(13px,2.2vw,16px);
+  }
+  .reaction{
+    margin-top:14px;
+    font-size:clamp(21px,3.8vw,30px);line-height:1.15;
+    letter-spacing:-.02em;font-weight:900;
+  }
+  .reaction-note{margin-top:5px;font-size:13.5px;color:var(--muted);font-weight:600}
+  .mini-label{
+    font-size:11px;font-weight:900;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--answer-ink);margin-bottom:3px;
+  }
+  .why-block{width:100%;margin-top:16px}
+  .why{font-size:clamp(14px,2.2vw,16px);line-height:1.45;font-weight:600}
+  .alt-box{
+    width:100%;
+    background:var(--answer-soft);border:1.5px solid var(--answer-line);
+    border-radius:16px;padding:12px 14px;
+  }
+  .alt-box .mini-label{margin-bottom:4px}
+  .alt-box b{display:block;font-size:clamp(15px,2.4vw,18px);line-height:1.25}
+  .price{
+    display:inline-block;margin-top:7px;
+    background:var(--card);border:1px solid var(--answer-line);
+    border-radius:9px;padding:4px 10px;
+    font-size:13px;font-weight:900;color:var(--answer-ink);
+  }
+  .next-btn{
+    width:100%;min-height:56px;margin-top:14px;
+    background:var(--ink);color:#fff;
+    border-radius:16px;font-size:17px;font-weight:900;
+    transition:transform 160ms var(--ease-out);
+  }
+  .next-btn:active{transform:scale(.98)}
+
+  .actions{
+    width:min(100%,560px);margin:0 auto;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
+    transition:opacity .2s ease;
+  }
+  .actions.hidden{opacity:0;pointer-events:none}
+  .actions button{
+    min-height:68px;border-radius:17px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    color:#fff;font-weight:900;font-size:clamp(14px,2.4vw,19px);
+    box-shadow:0 8px 18px rgba(28,43,37,.16);
+    border:1.5px solid rgba(28,43,37,.1);
+    transition:transform 140ms var(--ease-out),box-shadow 140ms var(--ease-out);
+  }
+  .actions button:active{transform:scale(.96);box-shadow:0 4px 10px rgba(28,43,37,.16)}
+  .actions .mark{font-size:clamp(17px,3vw,22px);line-height:1}
+  #btn-avoid{background:var(--clay)}
+  #btn-swap{background:#95651e}
+  #btn-ok{background:var(--green)}
+
+  /* ---------- CLÔTURE ---------- */
+  #closureIntro{
+    display:flex;flex-direction:column;align-items:center;
+    gap:clamp(22px,4vh,40px);width:100%;
+  }
+  .closure-title{font-size:clamp(28px,5vw,46px);line-height:1.08;letter-spacing:-.03em;font-weight:900;max-width:20ch}
+  .closure-q{font-size:clamp(16px,2.5vw,21px);font-weight:700;max-width:40ch}
+  .gestes{width:min(100%,780px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.4vw,20px)}
+  .geste-card{
+    background:var(--card);border:2px solid var(--line);
+    border-radius:20px;padding:clamp(18px,2.4vw,24px);text-align:center;
+    min-height:230px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;
+    box-shadow:0 10px 26px rgba(28,43,37,.08);
+    transition:transform 160ms var(--ease-out),border-color 160ms var(--ease-out);
+  }
+  .geste-card:active{transform:scale(.98)}
+  .geste-card:focus-visible{border-color:var(--green)}
+  .geste-card .tag{
+    align-self:center;font-size:11px;font-weight:900;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--green-ink);
+    background:var(--green-soft);border-radius:99px;padding:4px 10px;
+  }
+  .geste-card svg{width:62px;height:44px;display:block;margin:0 auto}
+  .geste-card strong{font-size:clamp(15px,2.1vw,17px);line-height:1.3;font-weight:900}
+  .geste-card .free{margin-top:2px;color:var(--green-ink);font-weight:900;font-size:14px}
+  .geste-card.picked{border-color:var(--green);opacity:1}
+  .geste-card.dimmed{opacity:.45;pointer-events:none}
+
+  #result{display:none;flex-direction:column;align-items:center;gap:10px}
+  #result.show{display:flex}
+  .big-count{
+    font-size:clamp(72px,15vw,148px);line-height:.95;font-weight:900;
+    color:var(--clay);font-variant-numeric:tabular-nums;letter-spacing:-.05em;
+  }
+  .result-label{font-size:clamp(16px,2.6vw,22px);font-weight:800;max-width:24ch}
+  .next-student{
+    margin-top:10px;min-height:58px;padding:0 30px;
+    background:var(--green);color:#fff;
+    border-radius:99px;font-size:17px;font-weight:900;
+    box-shadow:0 10px 22px rgba(47,125,93,.24);
+    transition:transform 160ms var(--ease-out);
+  }
+  .next-student:active{transform:scale(.97)}
+
+  @media(max-width:760px){
+    #closureIntro{gap:clamp(18px,3.4vh,28px)}
+    .gestes{grid-template-columns:1fr;gap:12px;width:min(100%,540px)}
+    .geste-card{
+      display:grid;grid-template-columns:48px minmax(0,1fr);
+      column-gap:14px;row-gap:6px;align-items:start;
+      min-height:0;padding:14px 16px;border-radius:16px;
+    }
+    .geste-card .art-icon{grid-column:1;grid-row:1 / span 2;align-self:center;justify-self:center}
+    .geste-card .art-icon svg{width:48px;height:34px;display:block}
+    .geste-card .tag{grid-column:2;grid-row:1;align-self:center;justify-self:center;text-align:center;font-size:11px}
+    .geste-card strong{grid-column:2;grid-row:2;font-size:14px;line-height:1.3;text-align:center}
+    .geste-card .free{grid-column:2;grid-row:3;margin:0;font-size:12px;text-align:center}
+  }
+  @media(max-height:660px){
+    h1{font-size:clamp(32px,6vw,50px)}
+    #home,#closure{gap:10px}
+    #closureIntro{gap:12px}
+    .launch button{min-height:64px}
+    .launch .ico{width:46px;height:46px}
+    .card-hint{display:none}
+    .obj-name{font-size:clamp(19px,3.6vw,27px)}
+    .art svg{max-height:150px}
+    .actions button{min-height:58px}
+    .geste-card svg{width:44px;height:32px}
+  }
+  @media(max-width:520px){
+    .progress{width:min(100%,230px)}
+  }
+  @media(max-height:520px){
+    .brand{display:none}
+    .progress{width:min(100%,210px)}
+    .counter-badge{padding:5px 14px}
+    .launch button{min-height:54px;padding:8px 12px}
+    .launch .ico{width:38px;height:38px}
+    .launch .ico svg{width:34px;height:26px}
+    .reset-btn{min-height:34px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ripple" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<section id="home" class="screen active" aria-label="Accueil">
+  <h1>Range ton placard&nbsp;!</h1>
+  <p class="subtitle">2 min pour repérer les pièges du quotidien (zéro cours, zéro jugement).</p>
+  <div class="counter-badge">
+    <span class="flame" aria-hidden="true">🔥</span>
+    <b id="counterHome">0</b>
+    <span>gestes choisis aujourd'hui sur le stand</span>
+  </div>
+  <div class="launch">
+    <button type="button" data-mode="cuisine">
+      <span class="ico" data-art="barquette" aria-hidden="true"></span>
+      <span class="txt"><strong>Cuisine</strong><small>8 objets à ranger</small></span>
+    </button>
+    <button type="button" data-mode="sdb">
+      <span class="ico" data-art="savon" aria-hidden="true"></span>
+      <span class="txt"><strong>Salle de bain</strong><small>6 objets à ranger</small></span>
+    </button>
+    <button type="button" data-mode="express">
+      <span class="ico" data-art="shuffle" aria-hidden="true"></span>
+      <span class="txt"><strong>Mode Express</strong><small>5 objets au hasard</small></span>
+    </button>
+  </div>
+  <button type="button" class="reset-btn" id="resetBtn">Remettre le compteur à zéro</button>
+</section>
+
+<section id="game" class="screen" aria-label="Jeu de tri">
+  <div class="game-head">
+    <button type="button" class="back-btn" id="backBtn" aria-label="Retour accueil">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/>
+      </svg>
+    </button>
+    <div class="progress">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">1 / 8</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="swipe-card" id="swipeCard">
+      <div class="face front">
+        <div class="card-top">
+          <span class="zone-tag" id="zoneTag">Cuisine</span>
+          <span class="card-num" id="cardNum">01 / 08</span>
+        </div>
+        <div class="art" id="art" aria-hidden="true"></div>
+        <h2 class="obj-name" id="objName"></h2>
+        <p class="card-hint">Glisse la carte ou choisis ci-dessous</p>
+        <div class="stamp avoid" id="stampAvoid">✕ À éviter</div>
+        <div class="stamp swap" id="stampSwap">⇄ Je remplace</div>
+        <div class="stamp ok" id="stampOk">✓ Je continue</div>
+      </div>
+      <div class="face back" id="backFace" inert aria-hidden="true">
+        <div class="back-top">
+          <span class="back-tag">La réponse</span>
+          <span class="verdict" id="verdictBadge"></span>
+        </div>
+        <h2 class="reaction" id="reaction"></h2>
+        <p class="reaction-note" id="reactionNote"></p>
+        <div class="why-block">
+          <p class="mini-label">Pourquoi&nbsp;?</p>
+          <p class="why" id="whyText"></p>
+        </div>
+        <div class="alt-box">
+          <p class="mini-label">Alternative &amp; budget étudiant</p>
+          <b id="altText"></b>
+          <span class="price" id="priceText"></span>
+        </div>
+        <button type="button" class="next-btn" id="nextBtn">Objet suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" id="actions">
+    <button type="button" id="btn-avoid"><span class="mark" aria-hidden="true">✕</span><span>À éviter</span></button>
+    <button type="button" id="btn-swap"><span class="mark" aria-hidden="true">⇄</span><span>Je remplace</span></button>
+    <button type="button" id="btn-ok"><span class="mark" aria-hidden="true">✓</span><span>Je continue</span></button>
+  </div>
+</section>
+
+<section id="closure" class="screen" aria-label="Ce soir je teste">
+  <div id="closureIntro">
+    <div class="closure-title">Bravo, tu viens d'alléger ta charge toxique&nbsp;!</div>
+    <p class="closure-q">Si tu ne devais tester qu'un seul geste à 0 € dès ce soir, lequel tu choisis&nbsp;?</p>
+    <div class="gestes">
+      <button type="button" class="geste-card" data-geste="bol">
+        <span class="tag">Cuisine · 0 €</span>
+        <span class="art-icon" data-art="flyerBol" aria-hidden="true"></span>
+        <strong>Je transfère mon plat dans un bol en verre avant le micro-ondes.</strong>
+        <span class="free">Rien à acheter</span>
+      </button>
+      <button type="button" class="geste-card" data-geste="inci">
+        <span class="tag">Salle de bain · 0 €</span>
+        <span class="art-icon" data-art="flyerScan" aria-hidden="true"></span>
+        <strong>Je scanne mon gel douche avec INCI Beauty (parabènes / phtalates).</strong>
+        <span class="free">Ton téléphone suffit</span>
+      </button>
+      <button type="button" class="geste-card" data-geste="aerer">
+        <span class="tag">Chambre · 0 €</span>
+        <span class="art-icon" data-art="flyerAerer" aria-hidden="true"></span>
+        <strong>J'aère 10 minutes en croisé avant de dormir.</strong>
+        <span class="free">Deux fenêtres ouvertes</span>
+      </button>
+    </div>
+  </div>
+  <div id="result">
+    <div class="big-count" id="counterFinal">0</div>
+    <p class="result-label">🔥 gestes choisis aujourd'hui sur le stand.</p>
+    <button type="button" class="next-student" id="nextStudent">Étudiant suivant ↻</button>
+  </div>
+</section>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Illustrations vectorielles (issues du dossier du stand) ---------- */
+  var svg=function(body){
+    return '<svg viewBox="0 0 120 84" fill="none" stroke="#1c2b25" stroke-width="2.1" '+
+           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+  };
+  var ICONS={
+    shuffle:svg('<path d="M20 26h18l40 32h22M20 58h18l14-12M66 40l12-14h22"/><path d="m92 18 8 8-8 8M92 50l8 8-8 8"/><circle cx="20" cy="26" r="3" fill="#b95736"/><circle cx="20" cy="58" r="3" fill="#2f7d5d"/>'),
+    barquette:svg('<path d="M24 38h72l-7 22H31z" fill="#f8e9e1" stroke="#b95736"/><path d="M22 33h76l-4 5H26z" fill="#fffdf8" stroke="#b95736"/><path d="M44 26c0-4 3-4 3-8M58 26c0-4 3-4 3-8M72 26c0-4 3-4 3-8" stroke="#b95736" stroke-width="2"/>'),
+    bocal:svg('<rect x="38" y="24" width="44" height="44" rx="7" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="42" y="16" width="36" height="8" rx="2" fill="#fffdf8" stroke="#2f7d5d"/><path d="M34 26l4 10M44 46h32" stroke="#2f7d5d" stroke-width="1.6"/><circle cx="53" cy="55" r="3" fill="#fffdf8" stroke="#2f7d5d"/><circle cx="66" cy="54" r="3.5" fill="#fffdf8" stroke="#2f7d5d"/>'),
+    teflon:svg('<circle cx="48" cy="42" r="24" fill="#f8e9e1" stroke="#1c2b25"/><circle cx="48" cy="42" r="18" fill="#efeadd" stroke="#66716b" stroke-width="1.4"/><path d="M72 42h32" stroke="#1c2b25" stroke-width="4.5"/><path d="M39 36l16 12M54 34l-14 14" stroke="#b95736" stroke-width="2.2"/>'),
+    inox:svg('<path d="M26 32h48v24a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M22 32h56M28 58h44M74 36h28" stroke="#1c2b25" stroke-width="2.4"/><path d="M35 39v14" stroke="#fffdf8" stroke-width="2.2"/>'),
+    vrac:svg('<path d="M30 34h60l-6 34H36z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M38 34c-2-10 4-16 10-12M68 34l8-16 8 6-8 10" stroke="#b95736"/><circle cx="56" cy="28" r="8" fill="#f8e9e1" stroke="#b95736"/><path d="M56 20c0-3 2-5 5-5" stroke="#2f7d5d"/>'),
+    bouteille:svg('<rect x="46" y="30" width="24" height="38" rx="5" fill="#f8e9e1" stroke="#b95736"/><path d="M51 30l3-9h8l3 9M54 17h8v4h-8z" fill="#fffdf8" stroke="#b95736"/><circle cx="88" cy="24" r="7" fill="#faf1de" stroke="#a87424"/><path d="M88 12v3M88 33v3M76 24h3M97 24h3M80 16l2 2M94 30l2 2M96 16l-2 2" stroke="#a87424" stroke-width="1.8"/>'),
+    film:svg('<rect x="22" y="20" width="54" height="16" rx="8" fill="#faf1de" stroke="#a87424"/><ellipse cx="76" cy="28" rx="4" ry="8" fill="#fffdf8" stroke="#a87424"/><path d="M26 36l6 22h52l6-14-14-8z" fill="#faf1de" fill-opacity=".5" stroke="#a87424" stroke-dasharray="3 3"/><path d="M34 58h48" stroke="#1c2b25"/>'),
+    gourde:svg('<rect x="44" y="28" width="32" height="40" rx="6" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="51" y="20" width="18" height="8" rx="2" fill="#1c2b25"/><circle cx="60" cy="15" r="5" fill="none" stroke="#2f7d5d"/><path d="M52 36v24" stroke="#fffdf8" stroke-width="2.2"/>'),
+    geldouche:svg('<rect x="38" y="26" width="44" height="42" rx="8" fill="#faf1de" stroke="#a87424"/><path d="M56 26v-8h8v8M50 18h20l3 3" stroke="#1c2b25"/><rect x="45" y="34" width="30" height="26" rx="2" fill="#fffdf8" stroke="#a87424" stroke-width="1.4"/><path d="M49 39h22M49 44h22M49 49h22M49 54h16" stroke="#b95736" stroke-width="1.5"/>'),
+    savon:svg('<rect x="28" y="32" width="56" height="32" rx="10" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="36" y="40" width="40" height="16" rx="5" fill="#fffdf8" stroke="#2f7d5d" stroke-width="1.4"/><circle cx="88" cy="24" r="5" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/><circle cx="98" cy="34" r="3" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/><circle cx="78" cy="18" r="2.5" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/>'),
+    aerosol:svg('<rect x="34" y="26" width="26" height="42" rx="4" fill="#f8e9e1" stroke="#b95736"/><path d="M38 26l3-8h12l3 8M44 14h6v4h-6z" fill="#fffdf8" stroke="#b95736"/><path d="M54 16l22-6M54 18l26 0M54 20l22 7" stroke="#b95736" stroke-dasharray="2 3" stroke-width="2"/><circle cx="85" cy="14" r="1.8" fill="#b95736"/><circle cx="89" cy="21" r="1.8" fill="#b95736"/><circle cx="83" cy="26" r="1.8" fill="#b95736"/>'),
+    creme:svg('<path d="M38 18h44l-8 40H46z" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="52" y="58" width="16" height="8" rx="2" fill="#fffdf8" stroke="#2f7d5d"/><path d="M53 42c6-10 16-10 18-2-6 8-14 8-18 2z" fill="#2f7d5d" stroke="#2f7d5d" stroke-width="1.4"/>'),
+    lingettes:svg('<rect x="26" y="34" width="68" height="30" rx="6" fill="#faf1de" stroke="#a87424"/><ellipse cx="60" cy="40" rx="14" ry="4" fill="#fffdf8" stroke="#a87424"/><path d="M52 38c-2-12 6-20 14-18 6 2 8 10 2 18" fill="#fffdf8" stroke="#a87424"/>'),
+    vernis:svg('<rect x="42" y="38" width="36" height="28" rx="5" fill="#faf1de" stroke="#b95736"/><rect x="52" y="16" width="16" height="22" rx="2" fill="#1c2b25"/><path d="M47 46h26" stroke="#b95736" stroke-width="1.6"/>'),
+    flyerBol:svg('<rect x="14" y="34" width="32" height="22" rx="4" fill="#f8e9e1" stroke="#b95736"/><path d="M18 32l24 26" stroke="#b95736" stroke-width="2.2"/><path d="M52 45h14m-4-4 4 4-4 4" stroke="#2f7d5d"/><path d="M72 37h34c-2 15-8 22-17 22s-15-7-17-22z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M83 28c0-3 2-3 2-6M93 28c0-3 2-3 2-6" stroke="#2f7d5d" stroke-width="1.7"/>'),
+    flyerScan:svg('<rect x="40" y="12" width="40" height="60" rx="6" fill="#fffdf8" stroke="#1c2b25"/><rect x="46" y="20" width="28" height="38" rx="2" fill="#e5f1ea" stroke="#2f7d5d" stroke-width="1.5"/><path d="M52 30v18M56 30v18M61 30v18M66 30v18" stroke="#1c2b25" stroke-width="1.6"/><path d="M44 39h32" stroke="#b95736" stroke-width="2"/><circle cx="60" cy="64" r="2" fill="#1c2b25"/>'),
+    flyerAerer:svg('<rect x="20" y="18" width="80" height="48" rx="4" fill="#e8eff7" stroke="#38699c"/><path d="M20 30v24M100 30v24" stroke="#2f7d5d" stroke-width="4"/><path d="M10 42h36M40 37l6 5-6 5M74 42h36M104 37l6 5-6 5" stroke="#2f7d5d" stroke-width="2.2"/><path d="M48 42h24" stroke="#38699c" stroke-dasharray="3 3"/>')
+  };
+
+  /* ---------- Les 14 objets, verbatim ---------- */
+  var CARDS=[
+    {id:1,zone:"Cuisine",icon:"barquette",name:"Barquette plastique au micro-ondes",verdict:"avoid",
+     why:"Chaleur + plastique = migration de phtalates et bisphénols vers le plat.",alt:"Bol en verre ou assiette",price:"0 € (déjà chez toi)"},
+    {id:2,zone:"Cuisine",icon:"bocal",name:"Bocal en verre (conserve / récup)",verdict:"ok",
+     why:"Le verre est totalement inerte : zéro migration à chaud comme à froid.",alt:"Réutiliser ses bocaux de sauce",price:"0 € (récup)"},
+    {id:3,zone:"Cuisine",icon:"teflon",name:"Poêle antiadhésive rayée (Téflon)",verdict:"avoid",
+     why:"Revêtement usé ou surchauffé = risque de relargage de composés perfluorés (PFAS).",alt:"Poêle inox ou fonte d'occasion",price:"15–25 € (dure 10 ans+)"},
+    {id:4,zone:"Cuisine",icon:"inox",name:"Casserole en inox",verdict:"ok",
+     why:"Matériau neutre, sans revêtement fluoré, stable à haute température.",alt:"Inox ou fonte brute",price:"Achat unique durable"},
+    {id:5,zone:"Cuisine",icon:"vrac",name:"Légumes de saison en vrac",verdict:"ok",
+     why:"Moins d'emballages plastiques ; laver à l'eau + vinaigre ou bicarbonate retire les résidus.",alt:"Saison + éplucher si non bio",price:"~1,50–2,50 €/kg"},
+    {id:6,zone:"Cuisine",icon:"bouteille",name:"Bouteille plastique au soleil",verdict:"avoid",
+     why:"Chaleur + UV + temps = migration accélérée dans l'eau (voiture, sac au soleil).",alt:"Gourde inox réutilisable",price:"10–15 € (amortie en 3 sem.)"},
+    {id:7,zone:"Cuisine",icon:"film",name:"Film plastique alimentaire",verdict:"swap",
+     why:"En contact avec des aliments tièdes ou gras, il favorise le passage de plastifiants.",alt:"Assiette retournée ou cire d'abeille",price:"0 € (assiette) / ~4 €"},
+    {id:8,zone:"Cuisine",icon:"gourde",name:"Gourde en inox",verdict:"ok",
+     why:"Sans bisphénol ni phtalate, lavable à l'infini, zéro déchet.",alt:"Gourde inox simple paroi",price:"10–15 € vs ~15 €/mois en bouteilles"},
+    {id:9,zone:"Salle de bain",icon:"geldouche",name:"Gel douche parfumé (liste INCI longue)",verdict:"swap",
+     why:"Multiplication des parfums de synthèse (phtalates possibles) et conservateurs.",alt:"Savon solide à liste courte",price:"2–3 € (vs 3–4 € le gel)"},
+    {id:10,zone:"Salle de bain",icon:"savon",name:"Savon solide (3 ingrédients)",verdict:"ok",
+     why:"Formule minimaliste sans conservateurs liquides, zéro flacon plastique.",alt:"Savon surgras / Marseille simple",price:"2–3 € · dure 2× plus longtemps"},
+    {id:11,zone:"Salle de bain",icon:"aerosol",name:"Déodorant en aérosol",verdict:"avoid",
+     why:"Gaz propulseurs et parfums dispersés en fines gouttelettes directement inhalées.",alt:"Déodorant bille ou stick écolabel",price:"3–5 €"},
+    {id:12,zone:"Salle de bain",icon:"creme",name:"Crème avec écolabel vérifié",verdict:"ok",
+     why:"Cosmétique BIO, Ecocert ou EU Ecolabel excluent les substances suspectées PE.",alt:"Vérifier le logo officiel",price:"4–7 € en grande surface"},
+    {id:13,zone:"Salle de bain",icon:"lingettes",name:"Lingettes démaquillantes jetables",verdict:"swap",
+     why:"Imprégnées de conservateurs et parfums sans rinçage qui restent sur la peau.",alt:"Carrés lavables + eau/huile",price:"~5 € le lot réutilisable"},
+    {id:14,zone:"Salle de bain",icon:"vernis",name:"Vernis à ongles conventionnel",verdict:"swap",
+     why:"Solvants volatils et plastifiants (phtalates) respirés surtout pendant la pose.",alt:"Aérer pendant la pose ou vernis biosourcé",price:"0 € (aération) / ~6 €"}
+  ];
+
+  var VERDICTS={
+    avoid:{label:"À éviter",mark:"✕"},
+    swap:{label:"Je remplace",mark:"⇄"},
+    ok:{label:"Je continue",mark:"✓"}
+  };
+
+  /* ---------- Compteur collectif ---------- */
+  var STORE_KEY="tinder-placard-counter";
+  function today(){
+    var d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function readCounter(){
+    try{
+      var raw=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+      if(raw&&raw.date===today())return Math.max(0,raw.value|0);
+    }catch(e){}
+    return 0;
+  }
+  function writeCounter(value){
+    try{localStorage.setItem(STORE_KEY,JSON.stringify({date:today(),value:value}));}catch(e){}
+  }
+  function renderCounter(){
+    document.getElementById("counterHome").textContent=readCounter();
+  }
+  function bumpCounter(){
+    var value=readCounter()+1;
+    writeCounter(value);
+    document.getElementById("counterHome").textContent=value;
+    return value;
+  }
+
+  /* ---------- Navigation ---------- */
+  function show(id){
+    ["home","game","closure"].forEach(function(name){
+      document.getElementById(name).classList.toggle("active",name===id);
+    });
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- État du jeu ---------- */
+  var deck=[],index=0,locked=false,drag=null;
+  var card=document.getElementById("swipeCard");
+  var frontFace=card.querySelector(".face.front");
+  var backFace=document.getElementById("backFace");
+  var stamps={
+    avoid:document.getElementById("stampAvoid"),
+    swap:document.getElementById("stampSwap"),
+    ok:document.getElementById("stampOk")
+  };
+  function setVar(name,value){card.style.setProperty(name,value);}
+  function clearStamps(){
+    Object.keys(stamps).forEach(function(k){stamps[k].style.opacity="0";});
+  }
+
+  function start(mode){
+    if(mode==="cuisine"){
+      deck=CARDS.filter(function(c){return c.zone==="Cuisine";});
+    }else if(mode==="sdb"){
+      deck=CARDS.filter(function(c){return c.zone==="Salle de bain";});
+    }else{
+      deck=CARDS.slice();
+      for(var i=deck.length-1;i>0;i--){
+        var j=Math.floor(Math.random()*(i+1));
+        var tmp=deck[i];deck[i]=deck[j];deck[j]=tmp;
+      }
+      deck=deck.slice(0,5);
+    }
+    index=0;locked=false;drag=null;
+    setVar("--dur","0ms");setVar("--tx","0px");setVar("--ty","0px");
+    setVar("--rot","0deg");setVar("--flip","0deg");
+    card.style.opacity="1";
+    document.getElementById("backFace").scrollTop=0;
+    show("game");
+    renderCard(true);
+  }
+
+  function renderCard(first){
+    var c=deck[index];
+    document.getElementById("art").innerHTML=ICONS[c.icon];
+    document.getElementById("objName").textContent=c.name;
+    document.getElementById("zoneTag").textContent=c.zone;
+    document.getElementById("cardNum").textContent=
+      String(index+1).padStart(2,"0")+" / "+String(deck.length).padStart(2,"0");
+    document.getElementById("progressFill").style.width=((index+1)/deck.length*100)+"%";
+    document.getElementById("progressLabel").textContent=(index+1)+" / "+deck.length;
+    document.getElementById("actions").classList.remove("hidden");
+    backFace.scrollTop=0;
+    frontFace.removeAttribute("inert");
+    frontFace.removeAttribute("aria-hidden");
+    backFace.setAttribute("inert","");
+    backFace.setAttribute("aria-hidden","true");
+    clearStamps();
+    card.classList.remove("shake");
+    locked=false;
+    setVar("--tx","0px");setVar("--ty","0px");setVar("--rot","0deg");
+    setVar("--dur",first?"0ms":"420ms");
+    setVar("--flip","0deg");
+    card.style.opacity="1";
+    document.getElementById("live").textContent="Objet "+(index+1)+" sur "+deck.length+" : "+c.name;
+  }
+
+  function updateStamps(dx,dy){
+    var horizontal=Math.abs(dx)>=Math.abs(dy);
+    var strength;
+    clearStamps();
+    if(horizontal&&dx<0){
+      strength=Math.min(1,Math.max(0,(-dx-20)/80));
+      stamps.avoid.style.opacity=strength;
+    }else if(horizontal&&dx>0){
+      strength=Math.min(1,Math.max(0,(dx-20)/80));
+      stamps.ok.style.opacity=strength;
+    }else if(dy<0){
+      strength=Math.min(1,Math.max(0,(-dy-20)/80));
+      stamps.swap.style.opacity=strength;
+    }
+  }
+
+  function springBack(){
+    setVar("--dur","280ms");setVar("--tx","0px");setVar("--ty","0px");
+    setVar("--rot","0deg");clearStamps();
+  }
+
+  function choose(choice,dx,dy){
+    if(locked)return;
+    locked=true;
+    var c=deck[index];
+    var correct=(choice===c.verdict);
+    clearStamps();
+    document.getElementById("actions").classList.add("hidden");
+
+    setVar("--dur","240ms");
+    var dist=Math.max(window.innerWidth,window.innerHeight)*0.9;
+    if(choice==="avoid"){setVar("--tx",(-dist)+"px");setVar("--ty","-40px");setVar("--rot","-22deg");}
+    else if(choice==="ok"){setVar("--tx",dist+"px");setVar("--ty","-40px");setVar("--rot","22deg");}
+    else{setVar("--tx","0px");setVar("--ty",(-dist)+"px");setVar("--rot","0deg");}
+    card.style.opacity="0";
+
+    window.setTimeout(function(){
+      setVar("--dur","0ms");
+      setVar("--tx","0px");setVar("--ty","0px");setVar("--rot","0deg");
+      setVar("--flip","0deg");
+      card.style.opacity="1";
+
+      var v=VERDICTS[c.verdict];
+      var badge=document.getElementById("verdictBadge");
+      badge.textContent=v.mark+" "+v.label;
+      badge.className="verdict "+c.verdict;
+      backFace.setAttribute("data-verdict",c.verdict);
+      document.getElementById("reaction").textContent=
+        correct?"Bien vu !":"Pas évident ! C'est plutôt "+v.label+".";
+      var reactionNote=document.getElementById("reactionNote");
+      reactionNote.textContent=correct?"Tu as le bon réflexe.":"";
+      reactionNote.hidden=!correct;
+      document.getElementById("whyText").textContent=c.why;
+      document.getElementById("altText").textContent=c.alt;
+      document.getElementById("priceText").textContent="Budget : "+c.price;
+      backFace.scrollTop=0;
+      frontFace.setAttribute("inert","");
+      frontFace.setAttribute("aria-hidden","true");
+      backFace.removeAttribute("inert");
+      backFace.removeAttribute("aria-hidden");
+
+      void card.offsetWidth;
+      setVar("--dur","520ms");
+      setVar("--flip","180deg");
+      if(!correct){
+        window.setTimeout(function(){card.classList.add("shake");},520);
+        window.setTimeout(function(){card.classList.remove("shake");},1020);
+      }
+      document.getElementById("live").textContent=
+        (correct?"Bien vu ! ":"Pas évident ! ")+
+        "Le bon bac était "+v.label+". "+c.why;
+    },245);
+  }
+
+  function next(){
+    if(index<deck.length-1){index++;renderCard(false);}
+    else{show("closure");resetClosure();}
+  }
+
+  /* ---------- Glisser / déposer ---------- */
+  card.addEventListener("pointerdown",function(e){
+    if(locked)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    try{card.setPointerCapture(e.pointerId);}catch(err){}
+    setVar("--dur","0ms");
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.x,y=e.clientY-drag.y;
+    setVar("--tx",dx+"px");setVar("--ty",dy+"px");
+    setVar("--rot",Math.max(-18,Math.min(18,dx*0.045))+"deg");
+    updateStamps(dx,dy);
+  });
+  function finishDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    drag=null;
+    var horizontal=Math.abs(dx)>=Math.abs(dy);
+    if(horizontal&&Math.abs(dx)>90)choose(dx<0?"avoid":"ok",dx,dy);
+    else if(!horizontal&&dy<-90)choose("swap",dx,dy);
+    else springBack();
+  }
+  card.addEventListener("pointerup",finishDrag);
+  card.addEventListener("pointercancel",function(e){
+    if(drag&&e.pointerId===drag.id){drag=null;springBack();}
+  });
+
+  document.getElementById("btn-avoid").addEventListener("click",function(){choose("avoid",-300,0);});
+  document.getElementById("btn-swap").addEventListener("click",function(){choose("swap",0,-300);});
+  document.getElementById("btn-ok").addEventListener("click",function(){choose("ok",300,0);});
+  document.getElementById("nextBtn").addEventListener("click",next);
+  document.getElementById("backBtn").addEventListener("click",function(){stopConfetti();show("home");renderCounter();});
+
+  document.addEventListener("keydown",function(e){
+    if(e.target&&e.target.tagName==="BUTTON")return;
+    var game=document.getElementById("game");
+    if(!game.classList.contains("active"))return;
+    if(locked&&e.key==="Enter"){next();return;}
+    if(locked)return;
+    if(e.key==="ArrowLeft")choose("avoid",-300,0);
+    else if(e.key==="ArrowUp"){e.preventDefault();choose("swap",0,-300);}
+    else if(e.key==="ArrowRight")choose("ok",300,0);
+  });
+
+  /* ---------- Clôture & confettis ---------- */
+  var gesturePicked=false;
+  var confettiFrame=0;
+  function stopConfetti(){
+    if(confettiFrame){window.cancelAnimationFrame(confettiFrame);confettiFrame=0;}
+    var c=document.getElementById("confetti");
+    c.style.display="none";
+    c.getContext("2d").clearRect(0,0,c.width,c.height);
+  }
+  function resetClosure(){
+    gesturePicked=false;
+    document.getElementById("closureIntro").style.display="";
+    document.getElementById("result").classList.remove("show");
+    document.getElementById("counterFinal").textContent="0";
+    Array.prototype.forEach.call(document.querySelectorAll(".geste-card"),function(b){
+      b.classList.remove("picked","dimmed");
+      b.disabled=false;
+    });
+  }
+  function confetti(){
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    stopConfetti();
+    var canvas=document.getElementById("confetti");
+    var ctx=canvas.getContext("2d");
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=window.innerWidth*dpr;
+    canvas.height=window.innerHeight*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    canvas.style.display="block";
+    var colors=["#2f7d5d","#a87424","#b95736","#e8b84b","#9ed7b8","#fffdf8"];
+    var parts=[];
+    for(var i=0;i<110;i++){
+      parts.push({
+        x:window.innerWidth*(0.15+Math.random()*0.7),
+        y:window.innerHeight*(0.25+Math.random()*0.25),
+        vx:(Math.random()-0.5)*0.42,
+        vy:-(0.18+Math.random()*0.36),
+        w:5+Math.random()*7,
+        h:8+Math.random()*9,
+        rot:Math.random()*6.28,
+        vr:(Math.random()-0.5)*0.018,
+        color:colors[i%colors.length]
+      });
+    }
+    var start=performance.now(),last=start;
+    function frame(t){
+      var dt=Math.min(34,t-last);last=t;
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      for(var i=0;i<parts.length;i++){
+        var p=parts[i];
+        p.vy+=0.00072*dt;
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+        ctx.save();
+        ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+        ctx.fillStyle=p.color;
+        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      }
+      if(t-start<2600)confettiFrame=window.requestAnimationFrame(frame);
+      else{confettiFrame=0;ctx.clearRect(0,0,window.innerWidth,window.innerHeight);canvas.style.display="none";}
+    }
+    confettiFrame=window.requestAnimationFrame(frame);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".geste-card"),function(b){
+    b.addEventListener("click",function(){
+      if(gesturePicked)return;
+      gesturePicked=true;
+      Array.prototype.forEach.call(document.querySelectorAll(".geste-card"),function(other){
+        if(other!==b)other.classList.add("dimmed");
+        other.disabled=true;
+      });
+      b.classList.add("picked");
+      var value=bumpCounter();
+      document.getElementById("counterFinal").textContent=value;
+      document.getElementById("closureIntro").style.display="none";
+      document.getElementById("result").classList.add("show");
+      document.getElementById("live").textContent="Geste noté. Le compteur est à "+value+".";
+      confetti();
+    });
+  });
+  document.getElementById("nextStudent").addEventListener("click",function(){
+    stopConfetti();
+    show("home");renderCounter();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click",function(){
+    if(window.confirm("On remet le compteur de la journée à zéro ? (Pour l'équipe du stand.)")){
+      writeCounter(0);
+      renderCounter();
+      document.getElementById("live").textContent="Compteur réinitialisé.";
+    }
+  });
+
+  /* ---------- Onde au toucher d'une zone non interactive ---------- */
+  var rippleCanvas=document.getElementById("ripple");
+  var rippleCtx=rippleCanvas.getContext("2d");
+  var rippleList=[],rippleFrame=0,lastRippleColor="";
+  function spawnRipple(x,y){
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var vw=window.innerWidth,vh=window.innerHeight;
+    rippleCanvas.width=vw*dpr;
+    rippleCanvas.height=vh*dpr;
+    rippleCtx.setTransform(dpr,0,0,dpr,0,0);
+    var palette=["#2f7d5d","#a87424","#b95736","#38699c","#e8b84b"];
+    var color=palette[Math.floor(Math.random()*palette.length)];
+    if(color===lastRippleColor)color=palette[(palette.indexOf(color)+1)%palette.length];
+    lastRippleColor=color;
+    var maxR=Math.max(Math.hypot(x,y),Math.hypot(vw-x,y),Math.hypot(x,vh-y),Math.hypot(vw-x,vh-y));
+    rippleList.push({x:x,y:y,maxR:reduce?26:maxR,duration:reduce?360:1400,
+      alpha:reduce?.28:.62,width:reduce?3:6,born:0,delay:0,color:color});
+    rippleList.push({x:x,y:y,maxR:reduce?18:maxR,duration:reduce?280:1400,
+      alpha:reduce?.18:.3,width:reduce?2:3,born:0,delay:reduce?0:140,color:color});
+    if(!rippleFrame)rippleFrame=window.requestAnimationFrame(drawRipples);
+  }
+  function drawRipples(t){
+    rippleCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    rippleList=rippleList.filter(function(p){
+      if(!p.born)p.born=t;
+      var dt=t-p.born-p.delay;
+      if(dt<0)return true;
+      var k=Math.min(1,dt/p.duration);
+      if(k>=1)return false;
+      var r=p.maxR*k;
+      var fade=Math.pow(1-k,1.25);
+      rippleCtx.strokeStyle=p.color;
+      rippleCtx.globalAlpha=p.alpha*fade*.22;
+      rippleCtx.lineWidth=p.width*3;
+      rippleCtx.beginPath();rippleCtx.arc(p.x,p.y,r,0,6.2832);rippleCtx.stroke();
+      rippleCtx.globalAlpha=p.alpha*fade;
+      rippleCtx.lineWidth=p.width;
+      rippleCtx.beginPath();rippleCtx.arc(p.x,p.y,r,0,6.2832);rippleCtx.stroke();
+      return true;
+    });
+    rippleCtx.globalAlpha=1;
+    if(rippleList.length)rippleFrame=window.requestAnimationFrame(drawRipples);
+    else rippleFrame=0;
+  }
+  document.addEventListener("pointerdown",function(e){
+    if(e.button&&e.button!==0)return;
+    var target=e.target;
+    if(target&&target.closest&&target.closest('button,a,input,select,textarea,[role="button"],.swipe-card,.face'))return;
+    spawnRipple(e.clientX,e.clientY);
+  },{passive:true});
+
+  /* ---------- Initialisation ---------- */
+  document.addEventListener("selectstart",function(e){e.preventDefault();});
+  document.addEventListener("dragstart",function(e){e.preventDefault();});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-art]"),function(el){
+    var art=ICONS[el.getAttribute("data-art")];
+    if(art)el.innerHTML=art;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"),function(b){
+    b.addEventListener("click",function(){start(b.getAttribute("data-mode"));});
+  });
+  renderCounter();
+})();
+</script>
+</body>
+</html>
