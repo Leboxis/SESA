@@ -352,6 +352,65 @@
   }
   .next-student:active{transform:scale(.97)}
 
+  #closure{position:relative}
+  .stats-btn{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;
+    width:48px;height:48px;border-radius:50%;
+    background:var(--card);border:1.5px solid var(--line);color:var(--ink);
+    display:grid;place-items:center;
+    box-shadow:0 8px 20px rgba(28,43,37,.10);
+    transition:transform 160ms var(--ease-out);
+  }
+  .stats-btn svg{width:22px;height:22px;display:block}
+  .stats-btn:active{transform:scale(.94)}
+  .score-card{
+    width:min(100%,420px);padding:12px 20px;border-radius:18px;
+    background:var(--card);border:1.5px solid var(--line);
+    box-shadow:0 10px 24px rgba(28,43,37,.08);
+  }
+  .score-kicker{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--green-ink)}
+  .score-line{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:2px}
+  .score-line b{font-size:clamp(38px,8vw,58px);line-height:1;color:var(--clay);font-variant-numeric:tabular-nums}
+  .score-line span{font-size:16px;font-weight:800;color:var(--muted)}
+  .score-word{font-size:13px;font-weight:800;color:var(--muted)}
+  .score-pop{animation:scorePop 500ms var(--ease-out) both}
+  @keyframes scorePop{from{transform:scale(.95);opacity:.4}to{transform:scale(1);opacity:1}}
+
+  #stats{
+    flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:clamp(16px,3vh,28px);min-height:100dvh;
+    padding:calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+  }
+  .stats-head{width:min(100%,720px);position:relative;text-align:center}
+  .stats-head .back-btn{left:0;top:24px}
+  .stats-head h2{font-size:clamp(24px,5vw,38px);line-height:1.1;letter-spacing:-.03em;font-weight:900}
+  .stats-avg{
+    margin:10px auto 0;width:fit-content;max-width:100%;
+    background:var(--green-soft);border:1.5px solid var(--green-line);
+    border-radius:99px;padding:8px 16px;font-weight:900;font-size:clamp(14px,2.4vw,18px);color:var(--green-ink);
+  }
+  .stats-body{width:min(100%,720px);display:grid;gap:clamp(18px,3.4vh,30px);padding-bottom:20px}
+  .stats-block{
+    background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+    padding:clamp(16px,2.6vw,22px);box-shadow:0 10px 26px rgba(28,43,37,.07);
+    --bar-color:var(--green);
+  }
+  .stats-block.sdb{--bar-color:var(--ochre)}
+  .stats-block h3{margin:0 0 12px;font-size:clamp(17px,2.8vw,22px);font-weight:900;text-align:center}
+  .chart{height:120px;display:flex;align-items:flex-end;gap:8px;padding:8px 4px 0;border-bottom:1.5px solid var(--line)}
+  .chart-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+  .bar{display:block;width:100%;max-width:40px;border-radius:10px 10px 3px 3px;background:var(--bar-color);min-height:6px}
+  .chart-col small{font-size:10px;font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums}
+  .score-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+  .score-list li{
+    display:flex;justify-content:space-between;gap:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink);
+    padding:7px 10px;border-radius:10px;background:#f7f4ea;
+  }
+  .score-list li b{font-variant-numeric:tabular-nums;color:var(--bar-color)}
+  .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:8px 0}
+
   @media(max-width:760px){
     #closureIntro{gap:clamp(18px,3.4vh,28px)}
     .gestes{grid-template-columns:1fr;gap:12px;width:min(100%,540px)}
@@ -482,7 +541,20 @@
 </section>
 
 <section id="closure" class="screen" aria-label="Ce soir je teste">
+  <button type="button" class="stats-btn" id="statsBtn" aria-label="Voir les statistiques">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/>
+      <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/>
+      <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/>
+      <path d="M4 20h14"/>
+    </svg>
+  </button>
   <div id="closureIntro">
+    <div class="score-card" id="scoreCard">
+      <div class="score-kicker">Ton score de bons réflexes</div>
+      <div class="score-line"><b id="scoreValue">0</b><span id="scoreTotal">/ 11</span></div>
+      <div class="score-word" id="scoreWord">Chaque geste compte&nbsp;!</div>
+    </div>
     <div class="closure-title">Bravo, tu viens d'alléger ta charge toxique&nbsp;!</div>
     <p class="closure-q">Si tu ne devais tester qu'un seul geste à 0 € dès ce soir, lequel tu choisis&nbsp;?</p>
     <div class="gestes">
@@ -510,6 +582,30 @@
     <div class="big-count" id="counterFinal">0</div>
     <p class="result-label" id="resultLabel">🔥 résolution choisie aujourd'hui.</p>
     <button type="button" class="next-student" id="nextStudent">Étudiant suivant ↻</button>
+  </div>
+</section>
+
+<section id="stats" class="screen" aria-label="Statistiques">
+  <div class="stats-head">
+    <button type="button" class="back-btn" id="statsBack" aria-label="Retour accueil">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/>
+      </svg>
+    </button>
+    <h2>Les scores du stand</h2>
+    <div class="stats-avg" id="statsAvg">Moyenne : aucun score pour l'instant</div>
+  </div>
+  <div class="stats-body">
+    <article class="stats-block cuisine">
+      <h3>Cuisine</h3>
+      <div class="chart" id="chartCuisine"></div>
+      <ul class="score-list" id="listCuisine"></ul>
+    </article>
+    <article class="stats-block sdb">
+      <h3>Salle de bain</h3>
+      <div class="chart" id="chartSdb"></div>
+      <ul class="score-list" id="listSdb"></ul>
+    </article>
   </div>
 </section>
 
@@ -638,16 +734,86 @@
     return value;
   }
 
+  /* ---------- Scores & statistiques ---------- */
+  var SCORE_KEY="tinder-placard-scores";
+  function readScores(){
+    try{
+      var list=JSON.parse(localStorage.getItem(SCORE_KEY)||"[]");
+      return Array.isArray(list)?list:[];
+    }catch(e){return [];}
+  }
+  function saveScore(entry){
+    var list=readScores();
+    list.push(entry);
+    if(list.length>100)list=list.slice(-100);
+    try{localStorage.setItem(SCORE_KEY,JSON.stringify(list));}catch(e){}
+  }
+  function scoreWord(ratio){
+    if(ratio>=.8)return "Presque imbattable !";
+    if(ratio>=.5)return "Joli repérage !";
+    return "Chaque geste compte !";
+  }
+  function showFinalScore(){
+    var total=deck.length;
+    var ratio=total?correctCount/total:0;
+    document.getElementById("scoreTotal").textContent="/ "+total;
+    document.getElementById("scoreWord").textContent=scoreWord(ratio);
+    var el=document.getElementById("scoreValue");
+    el.classList.remove("score-pop");
+    void el.offsetWidth;
+    el.classList.add("score-pop");
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduce){el.textContent=correctCount;return;}
+    var start=performance.now(),duration=700;
+    function tick(t){
+      var k=Math.min(1,(t-start)/duration);
+      el.textContent=Math.round(correctCount*(1-Math.pow(1-k,3)));
+      if(k<1)window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
+  }
+  function finishGame(){
+    saveScore({mode:currentMode,correct:correctCount,total:deck.length,ts:Date.now()});
+    show("closure");
+    resetClosure();
+    showFinalScore();
+  }
+  function renderStats(){
+    var list=readScores();
+    var avg=list.length?Math.round(list.reduce(function(s,r){return s+(r.correct/r.total*100);},0)/list.length):0;
+    document.getElementById("statsAvg").textContent=list.length?("Moyenne : "+avg+" % de bons réflexes"):"Moyenne : aucun score pour l'instant";
+    [["Cuisine","chartCuisine","listCuisine"],["Salle de bain","chartSdb","listSdb"]].forEach(function(cfg){
+      var mode=cfg[0];
+      var chart=document.getElementById(cfg[1]);
+      var listEl=document.getElementById(cfg[2]);
+      var rows=list.filter(function(r){return r.mode===mode;});
+      if(!rows.length){
+        chart.innerHTML="";
+        listEl.innerHTML='<li class="empty">Aucun passage pour le moment</li>';
+        return;
+      }
+      var last=rows.slice(-8);
+      chart.innerHTML=last.map(function(r){
+        var pct=Math.round(r.correct/r.total*100);
+        return '<div class="chart-col"><span class="bar" style="height:'+Math.max(6,pct)+'%"></span><small>'+pct+'%</small></div>';
+      }).join("");
+      listEl.innerHTML=rows.map(function(r,i){
+        var pct=Math.round(r.correct/r.total*100);
+        return '<li><span>Passage '+(i+1)+'</span><b>'+r.correct+'/'+r.total+' · '+pct+'%</b></li>';
+      }).join("");
+    });
+  }
+
   /* ---------- Navigation ---------- */
   function show(id){
-    ["home","game","closure"].forEach(function(name){
+    ["home","game","closure","stats"].forEach(function(name){
       document.getElementById(name).classList.toggle("active",name===id);
     });
     window.scrollTo(0,0);
   }
 
   /* ---------- État du jeu ---------- */
-  var deck=[],index=0,locked=false,drag=null;
+  var deck=[],index=0,locked=false,drag=null,correctCount=0,currentMode="";
   var card=document.getElementById("swipeCard");
   var frontFace=card.querySelector(".face.front");
   var backFace=document.getElementById("backFace");
@@ -674,7 +840,7 @@
       }
       deck=deck.slice(0,5);
     }
-    index=0;locked=false;drag=null;
+    index=0;locked=false;drag=null;correctCount=0;currentMode=mode;
     setVar("--dur","0ms");setVar("--tx","0px");setVar("--ty","0px");
     setVar("--rot","0deg");setVar("--flip","0deg");
     card.style.opacity="1";
@@ -734,6 +900,7 @@
     locked=true;
     var c=deck[index];
     var correct=(choice===c.verdict);
+    if(correct)correctCount++;
     clearStamps();
     document.getElementById("actions").classList.add("hidden");
 
@@ -784,7 +951,7 @@
 
   function next(){
     if(index<deck.length-1){index++;renderCard(false);}
-    else{show("closure");resetClosure();}
+    else{finishGame();}
   }
 
   /* ---------- Glisser / déposer ---------- */
@@ -916,6 +1083,14 @@
   });
   document.getElementById("nextStudent").addEventListener("click",function(){
     stopConfetti();
+    show("home");renderCounter();
+  });
+  document.getElementById("statsBtn").addEventListener("click",function(){
+    stopConfetti();
+    renderStats();
+    show("stats");
+  });
+  document.getElementById("statsBack").addEventListener("click",function(){
     show("home");renderCounter();
   });
 
