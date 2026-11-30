@@ -12,7 +12,7 @@
     --ink:#1c2b25;
     --card:#fffdf8;
     --line:#e1ddd1;
-    --muted:#5d6d64;
+    --muted:#42534b;
     --green-ink:#24674a;
     --clay-ink:#933d22;
     --green:#2f7d5d;
@@ -43,9 +43,9 @@
     -webkit-tap-highlight-color:transparent;
     overflow-x:hidden;
     background:
-      radial-gradient(1200px 800px at 6% -10%,#cfe7d8 0%,rgba(207,231,216,0) 62%),
-      radial-gradient(1050px 780px at 100% 0%,#f5dba9 0%,rgba(245,219,169,0) 60%),
-      radial-gradient(950px 700px at 50% 115%,#f1cdbf 0%,rgba(241,205,191,0) 62%),
+      radial-gradient(1200px 800px at 6% -10%,#a8d8bd 0%,rgba(168,216,189,0) 62%),
+      radial-gradient(1050px 780px at 100% 0%,#f0c878 0%,rgba(240,200,120,0) 60%),
+      radial-gradient(950px 700px at 50% 115%,#eeb9a8 0%,rgba(238,185,168,0) 62%),
       var(--paper);
     background-attachment:fixed;
   }
@@ -97,6 +97,9 @@
     font-weight:800;font-size:clamp(13px,2vw,16px);
     color:#7d4632;
   }
+  .counter-badge[hidden]{display:none}
+  .counter-zero{font-size:13px;font-weight:700;color:var(--muted)}
+  .counter-zero[hidden]{display:none}
   .counter-badge b{
     font-size:clamp(24px,3.6vw,32px);color:var(--clay-ink);
     font-variant-numeric:tabular-nums;line-height:1;
@@ -400,11 +403,12 @@
 <section id="home" class="screen active" aria-label="Accueil">
   <h1>Range ton placard&nbsp;!</h1>
   <p class="subtitle">2 min pour repérer les pièges du quotidien (zéro cours, zéro jugement).</p>
-  <div class="counter-badge">
+  <div class="counter-badge" id="counterBadge">
     <span class="flame" aria-hidden="true">🔥</span>
     <b id="counterHome">0</b>
-    <span>gestes choisis aujourd'hui sur le stand</span>
+    <span id="counterLabel">résolution choisie aujourd'hui</span>
   </div>
+  <p class="counter-zero" id="counterZero">0 résolution choisie aujourd'hui</p>
   <div class="launch">
     <button type="button" data-mode="cuisine">
       <span class="ico" data-art="barquette" aria-hidden="true"></span>
@@ -504,7 +508,7 @@
   </div>
   <div id="result">
     <div class="big-count" id="counterFinal">0</div>
-    <p class="result-label">🔥 gestes choisis aujourd'hui sur le stand.</p>
+    <p class="result-label" id="resultLabel">🔥 résolution choisie aujourd'hui.</p>
     <button type="button" class="next-student" id="nextStudent">Étudiant suivant ↻</button>
   </div>
 </section>
@@ -595,13 +599,18 @@
   function writeCounter(value){
     try{localStorage.setItem(STORE_KEY,JSON.stringify({date:today(),value:value}));}catch(e){}
   }
+  function counterWord(value){return value>1?"résolutions choisies":"résolution choisie";}
   function renderCounter(){
-    document.getElementById("counterHome").textContent=readCounter();
+    var value=readCounter();
+    document.getElementById("counterHome").textContent=value;
+    document.getElementById("counterBadge").hidden=value===0;
+    document.getElementById("counterZero").hidden=value!==0;
+    document.getElementById("counterLabel").textContent=counterWord(value)+" aujourd'hui";
   }
   function bumpCounter(){
     var value=readCounter()+1;
     writeCounter(value);
-    document.getElementById("counterHome").textContent=value;
+    renderCounter();
     return value;
   }
 
@@ -874,9 +883,10 @@
       b.classList.add("picked");
       var value=bumpCounter();
       document.getElementById("counterFinal").textContent=value;
+      document.getElementById("resultLabel").textContent="🔥 "+counterWord(value)+" aujourd'hui.";
       document.getElementById("closureIntro").style.display="none";
       document.getElementById("result").classList.add("show");
-      document.getElementById("live").textContent="Geste noté. Le compteur est à "+value+".";
+      document.getElementById("live").textContent="Résolution notée. Le compteur est à "+value+".";
       confetti();
     });
   });
