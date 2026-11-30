@@ -412,11 +412,11 @@
   <div class="launch">
     <button type="button" data-mode="cuisine">
       <span class="ico" data-art="barquette" aria-hidden="true"></span>
-      <span class="txt"><strong>Cuisine</strong><small>10 objets à ranger</small></span>
+      <span class="txt"><strong>Cuisine</strong><small>11 objets à ranger</small></span>
     </button>
     <button type="button" data-mode="sdb">
       <span class="ico" data-art="savon" aria-hidden="true"></span>
-      <span class="txt"><strong>Salle de bain</strong><small>9 objets à ranger</small></span>
+      <span class="txt"><strong>Salle de bain</strong><small>11 objets à ranger</small></span>
     </button>
     <button type="button" data-mode="express">
       <span class="ico" data-art="shuffle" aria-hidden="true"></span>
@@ -435,7 +435,7 @@
     </button>
     <div class="progress">
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="progress-label" id="progressLabel">1 / 10</div>
+      <div class="progress-label" id="progressLabel">1 / 11</div>
     </div>
   </div>
 
@@ -444,7 +444,7 @@
       <div class="face front">
         <div class="card-top">
           <span class="zone-tag" id="zoneTag">Cuisine</span>
-          <span class="card-num" id="cardNum">01 / 10</span>
+          <span class="card-num" id="cardNum">01 / 11</span>
         </div>
         <div class="art" id="art" aria-hidden="true"></div>
         <h2 class="obj-name" id="objName"></h2>
@@ -548,10 +548,12 @@
     shampoing:svg('<rect x="40" y="28" width="40" height="42" rx="7" fill="#faf1de" stroke="#a87424"/><path d="M52 28v-8h16v8M50 20h20" stroke="#1c2b25"/><path d="M46 38h28M46 44h28M46 50h28M46 56h20" stroke="#b95736" stroke-width="1.5"/>'),
     shampoingSolide:svg('<rect x="30" y="38" width="52" height="26" rx="10" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M38 46h36" stroke="#fffdf8" stroke-width="2"/><circle cx="88" cy="30" r="5" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/><circle cx="96" cy="38" r="3" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/><circle cx="80" cy="24" r="2.5" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/>'),
     solaire:svg('<rect x="34" y="34" width="34" height="38" rx="6" fill="#faf1de" stroke="#a87424"/><path d="M40 34v-6h22v6M46 28v-4h10v4" fill="#fffdf8" stroke="#a87424"/><circle cx="86" cy="40" r="9" fill="#faf1de" stroke="#e8b84b"/><path d="M86 24v4M86 52v4M70 40h4M98 40h4M75 29l3 3M94 48l3 3M97 29l-3 3M78 48l-3 3" stroke="#e8b84b" stroke-width="1.8"/>'),
-    solaireSpray:svg('<rect x="34" y="36" width="34" height="36" rx="6" fill="#faf1de" stroke="#a87424"/><path d="M40 36v-6h12v6M46 30v-6h8v6" fill="#fffdf8" stroke="#a87424"/><path d="M58 26l8-4M58 30l10 0" stroke="#b95736" stroke-width="1.8" stroke-dasharray="2 2"/><circle cx="88" cy="42" r="9" fill="#faf1de" stroke="#e8b84b"/><path d="M88 26v4M88 54v4M72 42h4M100 42h4M77 31l3 3M95 51l3 3M98 31l-3 3M80 51l-3 3" stroke="#e8b84b" stroke-width="1.8"/>')
+    solaireSpray:svg('<rect x="34" y="36" width="34" height="36" rx="6" fill="#faf1de" stroke="#a87424"/><path d="M40 36v-6h12v6M46 30v-6h8v6" fill="#fffdf8" stroke="#a87424"/><path d="M58 26l8-4M58 30l10 0" stroke="#b95736" stroke-width="1.8" stroke-dasharray="2 2"/><circle cx="88" cy="42" r="9" fill="#faf1de" stroke="#e8b84b"/><path d="M88 26v4M88 54v4M72 42h4M100 42h4M77 31l3 3M95 51l3 3M98 31l-3 3M80 51l-3 3" stroke="#e8b84b" stroke-width="1.8"/>'),
+    huile:svg('<rect x="44" y="32" width="30" height="38" rx="6" fill="#faf1de" stroke="#a87424"/><rect x="50" y="20" width="18" height="12" rx="3" fill="#1c2b25"/><path d="M59 20v-7" stroke="#1c2b25" stroke-width="3"/><path d="M52 44h14" stroke="#a87424" stroke-width="1.6"/><circle cx="88" cy="52" r="7" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M88 45c0-4 3-6 5-5" stroke="#2f7d5d"/>'),
+    plancheBois:svg('<rect x="20" y="24" width="64" height="44" rx="8" fill="#faf1de" stroke="#a87424"/><circle cx="76" cy="46" r="5" fill="#fffdf8" stroke="#a87424"/><path d="M28 34h36" stroke="#a87424" stroke-width="1.4"/><path d="M30 56l44-24" stroke="#1c2b25" stroke-width="3"/><path d="M74 32l8-4-4 8" fill="#e5f1ea" stroke="#2f7d5d"/>')
   };
 
-  /* ---------- Les 19 objets, verbatim pour les 14 d'origine ---------- */
+  /* ---------- Les 22 objets, verbatim pour les 14 d'origine ---------- */
   var CARDS=[
     {id:1,zone:"Cuisine",icon:"barquette",name:"Barquette plastique au micro-ondes",verdict:"avoid",
      why:"Chaleur + plastique = migration de phtalates et bisphénols vers le plat.",alt:"Bol en verre ou assiette",price:"0 € (déjà chez toi)"},
@@ -573,6 +575,8 @@
      why:"Chaleur + détergent accélèrent la migration des plastifiants vers les aliments.",alt:"Laver à la main ou passer au verre",price:"0 €"},
     {id:10,zone:"Cuisine",icon:"sacvrac",name:"Sac de vrac en coton",verdict:"ok",
      why:"Réutilisable, il évite les sacs plastiques à usage unique.",alt:"Garder un sac propre dans son sac",price:"~3 € (amorti vite)"},
+    {id:20,zone:"Cuisine",icon:"plancheBois",name:"Planche à découper en bois",verdict:"ok",
+     why:"Contrairement au plastique usé, le bois ne libère pas de micro-morceaux dans les plats.",alt:"Laver à la main à l'eau chaude et au savon",price:"5–10 € (ou déjà à la maison)"},
     {id:11,zone:"Salle de bain",icon:"geldouche",name:"Gel douche parfumé (liste INCI longue)",verdict:"swap",
      why:"Multiplication des parfums de synthèse (phtalates possibles) et conservateurs.",alt:"Savon solide à liste courte",price:"2–3 € (vs 3–4 € le gel)"},
     {id:12,zone:"Salle de bain",icon:"savon",name:"Savon solide (3 ingrédients)",verdict:"ok",
@@ -590,7 +594,11 @@
     {id:18,zone:"Salle de bain",icon:"shampoingSolide",name:"Shampoing solide (liste courte)",verdict:"ok",
      why:"Formule minimaliste et sans flacon plastique.",alt:"Shampoing solide doux",price:"4–6 € · dure 2× plus longtemps"},
     {id:19,zone:"Salle de bain",icon:"solaireSpray",name:"Crème solaire en spray",verdict:"swap",
-     why:"Le spray disperse parfums et filtres dans l'air ; la crème en tube limite l'inhalation.",alt:"Crème solaire en tube",price:"8–12 €"}
+     why:"Le spray disperse parfums et filtres dans l'air ; la crème en tube limite l'inhalation.",alt:"Crème solaire en tube",price:"8–12 €"},
+    {id:21,zone:"Salle de bain",icon:"aerosol",name:"Mousse à raser en bombe",verdict:"swap",
+     why:"Gaz propulseur + parfums : un mélange peu idéal sur une peau fraîchement rasée.",alt:"Savon à raser solide ou savon doux qui mousse",price:"3–5 € (dure des mois)"},
+    {id:22,zone:"Salle de bain",icon:"huile",name:"Huile végétale pure (amande douce, jojoba…)",verdict:"ok",
+     why:"Un seul ingrédient naturel qui démaquille et hydrate sans ajout caché.",alt:"Rien à changer, c'est un basique multi-usage",price:"5–7 € (dure des mois)"}
   ];
 
   var VERDICTS={
