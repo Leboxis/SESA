@@ -42,6 +42,12 @@
     line-height:1.5;
     -webkit-tap-highlight-color:transparent;
     overflow-x:hidden;
+    background:
+      radial-gradient(1200px 800px at 8% -12%,#dcece2 0%,rgba(220,236,226,0) 62%),
+      radial-gradient(1000px 750px at 100% 2%,#f7e7c8 0%,rgba(247,231,200,0) 60%),
+      radial-gradient(900px 650px at 50% 115%,#f2ded5 0%,rgba(242,222,213,0) 62%),
+      var(--paper);
+    background-attachment:fixed;
   }
   button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -65,7 +71,7 @@
     padding:calc(20px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
     text-align:center;
   }
-  #home{background-image:radial-gradient(#e8e4d7 1px,transparent 1px);background-size:22px 22px}
+  #home{background-image:radial-gradient(rgba(28,43,37,.10) 1px,transparent 1px);background-size:22px 22px}
   .visually-hidden{display:none}
   .brand{
     font-size:11px;letter-spacing:.18em;text-transform:uppercase;
