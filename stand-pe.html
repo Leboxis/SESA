@@ -954,6 +954,8 @@
       choiceBadge.textContent=u.mark+" "+u.label;
       choiceBadge.className="verdict choice "+choice;
       backFace.setAttribute("data-choice",choice);
+      backFace.style.borderColor=({avoid:"var(--clay)",swap:"var(--ochre)",ok:"var(--green)"})[choice];
+      backFace.style.borderWidth="4px";
       var reaction=document.getElementById("reaction");
       reaction.textContent=correct?"Bonne réponse":"Mauvaise réponse";
       reaction.className="reaction "+(correct?"good":"wrong");
