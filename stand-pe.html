@@ -274,9 +274,11 @@
   }
   .reaction{
     margin-top:14px;
-    font-size:clamp(21px,3.8vw,30px);line-height:1.15;
-    letter-spacing:-.02em;font-weight:900;
+    font-size:clamp(28px,5vw,42px);line-height:1.08;
+    letter-spacing:-.03em;font-weight:900;text-transform:uppercase;
   }
+  .reaction.good{color:var(--green-ink)}
+  .reaction.wrong{color:var(--clay-ink)}
   .reaction-note{margin-top:5px;font-size:13.5px;color:var(--muted);font-weight:600}
   .mini-label{
     font-size:11px;font-weight:900;letter-spacing:.13em;
@@ -952,11 +954,12 @@
       choiceBadge.textContent=u.mark+" "+u.label;
       choiceBadge.className="verdict choice "+choice;
       backFace.setAttribute("data-choice",choice);
-      document.getElementById("reaction").textContent=
-        correct?"Bien vu !":"Pas évident ! C'est plutôt "+v.label+".";
+      var reaction=document.getElementById("reaction");
+      reaction.textContent=correct?"Bonne réponse":"Mauvaise réponse";
+      reaction.className="reaction "+(correct?"good":"wrong");
       var reactionNote=document.getElementById("reactionNote");
-      reactionNote.textContent=correct?"Tu as le bon réflexe.":"";
-      reactionNote.hidden=!correct;
+      reactionNote.textContent=correct?"Tu as le bon réflexe.":"Le bon bac était "+v.label+".";
+      reactionNote.hidden=false;
       document.getElementById("whyText").textContent=c.why;
       document.getElementById("altText").textContent=c.alt;
       document.getElementById("priceText").textContent="Budget : "+c.price;
