@@ -210,6 +210,24 @@
     --answer:var(--green);--answer-ink:var(--green-ink);
     --answer-soft:var(--green-soft);--answer-line:var(--green-line);
   }
+  .face.back[data-choice="avoid"]{
+    --choice:var(--clay);--choice-ink:var(--clay-ink);
+    --choice-soft:var(--clay-soft);--choice-line:var(--clay-line);
+    border-color:var(--clay);border-width:4px;
+  }
+  .face.back[data-choice="swap"]{
+    --choice:var(--ochre);--choice-ink:#7d5418;
+    --choice-soft:var(--ochre-soft);--choice-line:var(--ochre-line);
+    border-color:var(--ochre);border-width:4px;
+  }
+  .face.back[data-choice="ok"]{
+    --choice:var(--green);--choice-ink:var(--green-ink);
+    --choice-soft:var(--green-soft);--choice-line:var(--green-line);
+    border-color:var(--green);border-width:4px;
+  }
+
+  .answer-group{display:inline-flex;align-items:center;gap:8px}
+  .verdict.choice{border-color:var(--choice);color:var(--choice-ink);background:var(--choice-soft)}
 
   .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .zone-tag{
@@ -514,8 +532,14 @@
       </div>
       <div class="face back" id="backFace" inert aria-hidden="true">
         <div class="back-top">
-          <span class="back-tag">La réponse</span>
-          <span class="verdict" id="verdictBadge"></span>
+          <div class="answer-group">
+            <span class="back-tag">Ta réponse</span>
+            <span class="verdict choice" id="choiceBadge"></span>
+          </div>
+          <div class="answer-group">
+            <span class="back-tag">La bonne réponse</span>
+            <span class="verdict" id="verdictBadge"></span>
+          </div>
         </div>
         <h2 class="reaction" id="reaction"></h2>
         <p class="reaction-note" id="reactionNote"></p>
@@ -923,6 +947,11 @@
       badge.textContent=v.mark+" "+v.label;
       badge.className="verdict "+c.verdict;
       backFace.setAttribute("data-verdict",c.verdict);
+      var u=VERDICTS[choice];
+      var choiceBadge=document.getElementById("choiceBadge");
+      choiceBadge.textContent=u.mark+" "+u.label;
+      choiceBadge.className="verdict choice "+choice;
+      backFace.setAttribute("data-choice",choice);
       document.getElementById("reaction").textContent=
         correct?"Bien vu !":"Pas évident ! C'est plutôt "+v.label+".";
       var reactionNote=document.getElementById("reactionNote");
