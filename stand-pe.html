@@ -166,7 +166,7 @@
     position:relative;
     width:100%;height:100%;max-height:620px;
     transform-style:preserve-3d;
-    transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg)) rotateY(var(--flip,0deg));
+    transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg)) rotateY(var(--flip,0deg)) scale(var(--scale,1));
     transition:transform var(--dur,0ms) cubic-bezier(.22,.72,.2,1),opacity var(--dur,0ms) ease;
     touch-action:none;
     cursor:grab;
@@ -843,6 +843,7 @@
     index=0;locked=false;drag=null;correctCount=0;currentMode=mode;
     setVar("--dur","0ms");setVar("--tx","0px");setVar("--ty","0px");
     setVar("--rot","0deg");setVar("--flip","0deg");
+    setVar("--scale","1");
     card.style.opacity="1";
     document.getElementById("backFace").scrollTop=0;
     show("game");
@@ -885,14 +886,14 @@
       strength=Math.min(1,Math.max(0,(dx-20)/80));
       stamps.ok.style.opacity=strength;
     }else if(dy<0){
-      strength=Math.min(1,Math.max(0,(-dy-20)/80));
+      strength=Math.min(1,Math.max(0,(-dy-12)/60));
       stamps.swap.style.opacity=strength;
     }
   }
 
   function springBack(){
     setVar("--dur","280ms");setVar("--tx","0px");setVar("--ty","0px");
-    setVar("--rot","0deg");clearStamps();
+    setVar("--rot","0deg");setVar("--scale","1");clearStamps();
   }
 
   function choose(choice,dx,dy){
@@ -904,17 +905,17 @@
     clearStamps();
     document.getElementById("actions").classList.add("hidden");
 
-    setVar("--dur","240ms");
+    setVar("--dur","300ms");
     var dist=Math.max(window.innerWidth,window.innerHeight)*0.9;
     if(choice==="avoid"){setVar("--tx",(-dist)+"px");setVar("--ty","-40px");setVar("--rot","-22deg");}
     else if(choice==="ok"){setVar("--tx",dist+"px");setVar("--ty","-40px");setVar("--rot","22deg");}
-    else{setVar("--tx","0px");setVar("--ty",(-dist)+"px");setVar("--rot","0deg");}
+    else{setVar("--tx",(dx*0.15)+"px");setVar("--ty",(-dist)+"px");setVar("--rot",Math.max(-8,Math.min(8,dx*0.03))+"deg");}
     card.style.opacity="0";
 
     window.setTimeout(function(){
       setVar("--dur","0ms");
       setVar("--tx","0px");setVar("--ty","0px");setVar("--rot","0deg");
-      setVar("--flip","0deg");
+      setVar("--flip","0deg");setVar("--scale","1");
       card.style.opacity="1";
 
       var v=VERDICTS[c.verdict];
@@ -964,17 +965,24 @@
   card.addEventListener("pointermove",function(e){
     if(!drag||e.pointerId!==drag.id)return;
     var dx=e.clientX-drag.x,y=e.clientY-drag.y;
-    setVar("--tx",dx+"px");setVar("--ty",dy+"px");
-    setVar("--rot",Math.max(-18,Math.min(18,dx*0.045))+"deg");
-    updateStamps(dx,dy);
+    var vertical=Math.abs(y)>Math.abs(dx);
+    setVar("--tx",dx+"px");setVar("--ty",y+"px");
+    setVar("--rot",(vertical?Math.max(-8,Math.min(8,dx*0.02)):Math.max(-18,Math.min(18,dx*0.045)))+"deg");
+    setVar("--scale",vertical&&y<0?(1+Math.min(0.06,-y/900)):1);
+    drag.ly=e.clientY;drag.lt=e.timeStamp;
+    updateStamps(dx,y);
   });
   function finishDrag(e){
     if(!drag||e.pointerId!==drag.id)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    var dt=Math.max(1,e.timeStamp-(drag.lt||e.timeStamp));
+    var vy=(drag.ly===undefined?0:(e.clientY-drag.ly))/dt;
     drag=null;
     var horizontal=Math.abs(dx)>=Math.abs(dy);
-    if(horizontal&&Math.abs(dx)>90)choose(dx<0?"avoid":"ok",dx,dy);
-    else if(!horizontal&&dy<-90)choose("swap",dx,dy);
+    var upFlick=dy<-40&&vy<-0.5;
+    if(upFlick)choose("swap",dx,dy);
+    else if(horizontal&&Math.abs(dx)>90)choose(dx<0?"avoid":"ok",dx,dy);
+    else if(!horizontal&&dy<-70)choose("swap",dx,dy);
     else springBack();
   }
   card.addEventListener("pointerup",finishDrag);
