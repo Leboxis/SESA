@@ -406,6 +406,7 @@
     --bar-color:var(--green);
   }
   .stats-block.sdb{--bar-color:var(--ochre)}
+  .stats-block.express{--bar-color:var(--clay)}
   .stats-block h3{margin:0 0 12px;font-size:clamp(17px,2.8vw,22px);font-weight:900;text-align:center}
   .chart{height:120px;display:flex;align-items:flex-end;gap:8px;padding:8px 4px 0;border-bottom:1.5px solid var(--line)}
   .chart-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
@@ -619,6 +620,11 @@
       <div class="chart" id="chartSdb"></div>
       <ul class="score-list" id="listSdb"></ul>
     </article>
+    <article class="stats-block express">
+      <h3>Mode express</h3>
+      <div class="chart" id="chartExpress"></div>
+      <ul class="score-list" id="listExpress"></ul>
+    </article>
   </div>
 </section>
 
@@ -793,8 +799,8 @@
   function renderStats(){
     var list=readScores();
     var avg=list.length?Math.round(list.reduce(function(s,r){return s+(r.correct/r.total*100);},0)/list.length):0;
-    document.getElementById("statsAvg").textContent=list.length?("Moyenne : "+avg+" % de bons réflexes"):"Moyenne : aucun score pour l'instant";
-    [["Cuisine","chartCuisine","listCuisine"],["Salle de bain","chartSdb","listSdb"]].forEach(function(cfg){
+    document.getElementById("statsAvg").textContent=list.length?(list.length+" quizz réalisé"+(list.length>1?"s":"")+" · Moyenne : "+avg+" % de bons réflexes"):"Moyenne : aucun score pour l'instant";
+    [["cuisine","chartCuisine","listCuisine"],["sdb","chartSdb","listSdb"],["express","chartExpress","listExpress"]].forEach(function(cfg){
       var mode=cfg[0];
       var chart=document.getElementById(cfg[1]);
       var listEl=document.getElementById(cfg[2]);
