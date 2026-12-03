@@ -202,10 +202,6 @@
     --answer:var(--clay);--answer-ink:var(--clay-ink);
     --answer-soft:var(--clay-soft);--answer-line:var(--clay-line);
   }
-  .face.back[data-verdict="swap"]{
-    --answer:#95651e;--answer-ink:#7d5418;
-    --answer-soft:var(--ochre-soft);--answer-line:var(--ochre-line);
-  }
   .face.back[data-verdict="ok"]{
     --answer:var(--green);--answer-ink:var(--green-ink);
     --answer-soft:var(--green-soft);--answer-line:var(--green-line);
@@ -214,11 +210,6 @@
     --choice:var(--clay);--choice-ink:var(--clay-ink);
     --choice-soft:var(--clay-soft);--choice-line:var(--clay-line);
     border-color:var(--clay);border-width:4px;
-  }
-  .face.back[data-choice="swap"]{
-    --choice:var(--ochre);--choice-ink:#7d5418;
-    --choice-soft:var(--ochre-soft);--choice-line:var(--ochre-line);
-    border-color:var(--ochre);border-width:4px;
   }
   .face.back[data-choice="ok"]{
     --choice:var(--green);--choice-ink:var(--green-ink);
@@ -261,7 +252,6 @@
   }
   .stamp.ok{color:var(--green);border-color:var(--green)}
   .stamp.avoid{color:var(--clay);border-color:var(--clay)}
-  .stamp.swap{color:var(--ochre);border-color:var(--ochre);top:40%;transform:translateX(-50%) rotate(5deg)}
 
   /* verso réponse */
   .back-top{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -309,7 +299,7 @@
 
   .actions{
     width:min(100%,560px);margin:0 auto;
-    display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
+    display:grid;grid-template-columns:repeat(2,1fr);gap:9px;
     transition:opacity .2s ease;
   }
   .actions.hidden{opacity:0;pointer-events:none}
@@ -324,7 +314,6 @@
   .actions button:active{transform:scale(.96);box-shadow:0 4px 10px rgba(28,43,37,.16)}
   .actions .mark{font-size:clamp(17px,3vw,22px);line-height:1}
   #btn-avoid{background:var(--clay)}
-  #btn-swap{background:#95651e}
   #btn-ok{background:var(--green)}
 
   /* ---------- CLÔTURE ---------- */
@@ -529,7 +518,6 @@
         <h2 class="obj-name" id="objName"></h2>
         <p class="card-hint">Glisse la carte ou choisis ci-dessous</p>
         <div class="stamp avoid" id="stampAvoid">✕ À éviter</div>
-        <div class="stamp swap" id="stampSwap">⇄ Je remplace</div>
         <div class="stamp ok" id="stampOk">✓ Je continue</div>
       </div>
       <div class="face back" id="backFace" inert aria-hidden="true">
@@ -561,7 +549,6 @@
 
   <div class="actions" id="actions">
     <button type="button" id="btn-avoid"><span class="mark" aria-hidden="true">✕</span><span>À éviter</span></button>
-    <button type="button" id="btn-swap"><span class="mark" aria-hidden="true">⇄</span><span>Je remplace</span></button>
     <button type="button" id="btn-ok"><span class="mark" aria-hidden="true">✓</span><span>Je continue</span></button>
   </div>
 </section>
@@ -647,32 +634,32 @@
            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
   };
   var ICONS={
-    shuffle:svg('<path d="M20 26h18l40 32h22M20 58h18l14-12M66 40l12-14h22"/><path d="m92 18 8 8-8 8M92 50l8 8-8 8"/><circle cx="20" cy="26" r="3" fill="#b95736"/><circle cx="20" cy="58" r="3" fill="#2f7d5d"/>'),
-    barquette:svg('<path d="M24 38h72l-7 22H31z" fill="#f8e9e1" stroke="#b95736"/><path d="M22 33h76l-4 5H26z" fill="#fffdf8" stroke="#b95736"/><path d="M44 26c0-4 3-4 3-8M58 26c0-4 3-4 3-8M72 26c0-4 3-4 3-8" stroke="#b95736" stroke-width="2"/>'),
-    bocal:svg('<rect x="38" y="24" width="44" height="44" rx="7" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="42" y="16" width="36" height="8" rx="2" fill="#fffdf8" stroke="#2f7d5d"/><path d="M34 26l4 10M44 46h32" stroke="#2f7d5d" stroke-width="1.6"/><circle cx="53" cy="55" r="3" fill="#fffdf8" stroke="#2f7d5d"/><circle cx="66" cy="54" r="3.5" fill="#fffdf8" stroke="#2f7d5d"/>'),
-    teflon:svg('<circle cx="48" cy="42" r="24" fill="#f8e9e1" stroke="#1c2b25"/><circle cx="48" cy="42" r="18" fill="#efeadd" stroke="#66716b" stroke-width="1.4"/><path d="M72 42h32" stroke="#1c2b25" stroke-width="4.5"/><path d="M39 36l16 12M54 34l-14 14" stroke="#b95736" stroke-width="2.2"/>'),
-    inox:svg('<path d="M26 32h48v24a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M22 32h56M28 58h44M74 36h28" stroke="#1c2b25" stroke-width="2.4"/><path d="M35 39v14" stroke="#fffdf8" stroke-width="2.2"/>'),
-    vrac:svg('<path d="M30 34h60l-6 34H36z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M38 34c-2-10 4-16 10-12M68 34l8-16 8 6-8 10" stroke="#b95736"/><circle cx="56" cy="28" r="8" fill="#f8e9e1" stroke="#b95736"/><path d="M56 20c0-3 2-5 5-5" stroke="#2f7d5d"/>'),
-    bouteille:svg('<rect x="46" y="30" width="24" height="38" rx="5" fill="#f8e9e1" stroke="#b95736"/><path d="M51 30l3-9h8l3 9M54 17h8v4h-8z" fill="#fffdf8" stroke="#b95736"/><circle cx="88" cy="24" r="7" fill="#faf1de" stroke="#a87424"/><path d="M88 12v3M88 33v3M76 24h3M97 24h3M80 16l2 2M94 30l2 2M96 16l-2 2" stroke="#a87424" stroke-width="1.8"/>'),
-    film:svg('<rect x="22" y="20" width="54" height="16" rx="8" fill="#faf1de" stroke="#a87424"/><ellipse cx="76" cy="28" rx="4" ry="8" fill="#fffdf8" stroke="#a87424"/><path d="M26 36l6 22h52l6-14-14-8z" fill="#faf1de" fill-opacity=".5" stroke="#a87424" stroke-dasharray="3 3"/><path d="M34 58h48" stroke="#1c2b25"/>'),
-    gourde:svg('<rect x="44" y="28" width="32" height="40" rx="6" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="51" y="20" width="18" height="8" rx="2" fill="#1c2b25"/><circle cx="60" cy="15" r="5" fill="none" stroke="#2f7d5d"/><path d="M52 36v24" stroke="#fffdf8" stroke-width="2.2"/>'),
-    geldouche:svg('<rect x="38" y="26" width="44" height="42" rx="8" fill="#faf1de" stroke="#a87424"/><path d="M56 26v-8h8v8M50 18h20l3 3" stroke="#1c2b25"/><rect x="45" y="34" width="30" height="26" rx="2" fill="#fffdf8" stroke="#a87424" stroke-width="1.4"/><path d="M49 39h22M49 44h22M49 49h22M49 54h16" stroke="#b95736" stroke-width="1.5"/>'),
-    savon:svg('<rect x="28" y="32" width="56" height="32" rx="10" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="36" y="40" width="40" height="16" rx="5" fill="#fffdf8" stroke="#2f7d5d" stroke-width="1.4"/><circle cx="88" cy="24" r="5" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/><circle cx="98" cy="34" r="3" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/><circle cx="78" cy="18" r="2.5" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/>'),
-    aerosol:svg('<rect x="34" y="26" width="26" height="42" rx="4" fill="#f8e9e1" stroke="#b95736"/><path d="M38 26l3-8h12l3 8M44 14h6v4h-6z" fill="#fffdf8" stroke="#b95736"/><path d="M54 16l22-6M54 18l26 0M54 20l22 7" stroke="#b95736" stroke-dasharray="2 3" stroke-width="2"/><circle cx="85" cy="14" r="1.8" fill="#b95736"/><circle cx="89" cy="21" r="1.8" fill="#b95736"/><circle cx="83" cy="26" r="1.8" fill="#b95736"/>'),
-    creme:svg('<path d="M38 18h44l-8 40H46z" fill="#e5f1ea" stroke="#2f7d5d"/><rect x="52" y="58" width="16" height="8" rx="2" fill="#fffdf8" stroke="#2f7d5d"/><path d="M53 42c6-10 16-10 18-2-6 8-14 8-18 2z" fill="#2f7d5d" stroke="#2f7d5d" stroke-width="1.4"/>'),
-    lingettes:svg('<rect x="26" y="34" width="68" height="30" rx="6" fill="#faf1de" stroke="#a87424"/><ellipse cx="60" cy="40" rx="14" ry="4" fill="#fffdf8" stroke="#a87424"/><path d="M52 38c-2-12 6-20 14-18 6 2 8 10 2 18" fill="#fffdf8" stroke="#a87424"/>'),
-    vernis:svg('<rect x="42" y="38" width="36" height="28" rx="5" fill="#faf1de" stroke="#b95736"/><rect x="52" y="16" width="16" height="22" rx="2" fill="#1c2b25"/><path d="M47 46h26" stroke="#b95736" stroke-width="1.6"/>'),
-    flyerBol:svg('<rect x="14" y="34" width="32" height="22" rx="4" fill="#f8e9e1" stroke="#b95736"/><path d="M18 32l24 26" stroke="#b95736" stroke-width="2.2"/><path d="M52 45h14m-4-4 4 4-4 4" stroke="#2f7d5d"/><path d="M72 37h34c-2 15-8 22-17 22s-15-7-17-22z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M83 28c0-3 2-3 2-6M93 28c0-3 2-3 2-6" stroke="#2f7d5d" stroke-width="1.7"/>'),
-    flyerScan:svg('<rect x="40" y="12" width="40" height="60" rx="6" fill="#fffdf8" stroke="#1c2b25"/><rect x="46" y="20" width="28" height="38" rx="2" fill="#e5f1ea" stroke="#2f7d5d" stroke-width="1.5"/><path d="M52 30v18M56 30v18M61 30v18M66 30v18" stroke="#1c2b25" stroke-width="1.6"/><path d="M44 39h32" stroke="#b95736" stroke-width="2"/><circle cx="60" cy="64" r="2" fill="#1c2b25"/>'),
-    flyerAerer:svg('<rect x="20" y="18" width="80" height="48" rx="4" fill="#e8eff7" stroke="#38699c"/><path d="M20 30v24M100 30v24" stroke="#2f7d5d" stroke-width="4"/><path d="M10 42h36M40 37l6 5-6 5M74 42h36M104 37l6 5-6 5" stroke="#2f7d5d" stroke-width="2.2"/><path d="M48 42h24" stroke="#38699c" stroke-dasharray="3 3"/>'),
-    lavevaisselle:svg('<rect x="18" y="22" width="84" height="46" rx="6" fill="#e8eff7" stroke="#38699c"/><path d="M26 34h68M26 42h68M26 50h68" stroke="#38699c" stroke-width="1.4"/><path d="M38 30v34M82 30v34" stroke="#38699c" stroke-width="1.4"/><path d="M52 40c0-4 4-4 4-8M64 40c0-4 4-4 4-8" stroke="#b95736" stroke-width="2"/><path d="M50 52h24l-3 8H53z" fill="#f8e9e1" stroke="#b95736"/>'),
-    sacvrac:svg('<path d="M42 28h36l6 40H36z" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M48 28c0-8 6-12 12-12s12 4 12 12" stroke="#2f7d5d"/><circle cx="52" cy="50" r="5" fill="#f8e9e1" stroke="#b95736"/><circle cx="66" cy="54" r="4" fill="#f8e9e1" stroke="#b95736"/><path d="M58 42l6-8" stroke="#2f7d5d"/>'),
-    shampoing:svg('<rect x="40" y="28" width="40" height="42" rx="7" fill="#faf1de" stroke="#a87424"/><path d="M52 28v-8h16v8M50 20h20" stroke="#1c2b25"/><path d="M46 38h28M46 44h28M46 50h28M46 56h20" stroke="#b95736" stroke-width="1.5"/>'),
-    shampoingSolide:svg('<rect x="30" y="38" width="52" height="26" rx="10" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M38 46h36" stroke="#fffdf8" stroke-width="2"/><circle cx="88" cy="30" r="5" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/><circle cx="96" cy="38" r="3" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/><circle cx="80" cy="24" r="2.5" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/>'),
-    solaire:svg('<rect x="34" y="34" width="34" height="38" rx="6" fill="#faf1de" stroke="#a87424"/><path d="M40 34v-6h22v6M46 28v-4h10v4" fill="#fffdf8" stroke="#a87424"/><circle cx="86" cy="40" r="9" fill="#faf1de" stroke="#e8b84b"/><path d="M86 24v4M86 52v4M70 40h4M98 40h4M75 29l3 3M94 48l3 3M97 29l-3 3M78 48l-3 3" stroke="#e8b84b" stroke-width="1.8"/>'),
-    solaireSpray:svg('<rect x="34" y="36" width="34" height="36" rx="6" fill="#faf1de" stroke="#a87424"/><path d="M40 36v-6h12v6M46 30v-6h8v6" fill="#fffdf8" stroke="#a87424"/><path d="M58 26l8-4M58 30l10 0" stroke="#b95736" stroke-width="1.8" stroke-dasharray="2 2"/><circle cx="88" cy="42" r="9" fill="#faf1de" stroke="#e8b84b"/><path d="M88 26v4M88 54v4M72 42h4M100 42h4M77 31l3 3M95 51l3 3M98 31l-3 3M80 51l-3 3" stroke="#e8b84b" stroke-width="1.8"/>'),
-    huile:svg('<rect x="44" y="32" width="30" height="38" rx="6" fill="#faf1de" stroke="#a87424"/><rect x="50" y="20" width="18" height="12" rx="3" fill="#1c2b25"/><path d="M59 20v-7" stroke="#1c2b25" stroke-width="3"/><path d="M52 44h14" stroke="#a87424" stroke-width="1.6"/><circle cx="88" cy="52" r="7" fill="#e5f1ea" stroke="#2f7d5d"/><path d="M88 45c0-4 3-6 5-5" stroke="#2f7d5d"/>'),
-    plancheBois:svg('<rect x="20" y="24" width="64" height="44" rx="8" fill="#faf1de" stroke="#a87424"/><circle cx="76" cy="46" r="5" fill="#fffdf8" stroke="#a87424"/><path d="M28 34h36" stroke="#a87424" stroke-width="1.4"/><path d="M30 56l44-24" stroke="#1c2b25" stroke-width="3"/><path d="M74 32l8-4-4 8" fill="#e5f1ea" stroke="#2f7d5d"/>')
+    shuffle:svg('<path d="M20 26h18l40 32h22M20 58h18l14-12M66 40l12-14h22"/><path d="m92 18 8 8-8 8M92 50l8 8-8 8"/><circle cx="20" cy="26" r="3" fill="#1c2b25"/><circle cx="20" cy="58" r="3" fill="#1c2b25"/>'),
+    barquette:svg('<path d="M24 38h72l-7 22H31z" fill="#efeadd" stroke="#1c2b25"/><path d="M22 33h76l-4 5H26z" fill="#fffdf8" stroke="#1c2b25"/><path d="M44 26c0-4 3-4 3-8M58 26c0-4 3-4 3-8M72 26c0-4 3-4 3-8" stroke="#1c2b25" stroke-width="2"/>'),
+    bocal:svg('<rect x="38" y="24" width="44" height="44" rx="7" fill="#efeadd" stroke="#1c2b25"/><rect x="42" y="16" width="36" height="8" rx="2" fill="#fffdf8" stroke="#1c2b25"/><path d="M34 26l4 10M44 46h32" stroke="#1c2b25" stroke-width="1.6"/><circle cx="53" cy="55" r="3" fill="#fffdf8" stroke="#1c2b25"/><circle cx="66" cy="54" r="3.5" fill="#fffdf8" stroke="#1c2b25"/>'),
+    teflon:svg('<circle cx="48" cy="42" r="24" fill="#efeadd" stroke="#1c2b25"/><circle cx="48" cy="42" r="18" fill="#efeadd" stroke="#66716b" stroke-width="1.4"/><path d="M72 42h32" stroke="#1c2b25" stroke-width="4.5"/><path d="M39 36l16 12M54 34l-14 14" stroke="#1c2b25" stroke-width="2.2"/>'),
+    inox:svg('<path d="M26 32h48v24a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8z" fill="#efeadd" stroke="#1c2b25"/><path d="M22 32h56M28 58h44M74 36h28" stroke="#1c2b25" stroke-width="2.4"/><path d="M35 39v14" stroke="#fffdf8" stroke-width="2.2"/>'),
+    vrac:svg('<path d="M30 34h60l-6 34H36z" fill="#efeadd" stroke="#1c2b25"/><path d="M38 34c-2-10 4-16 10-12M68 34l8-16 8 6-8 10" stroke="#1c2b25"/><circle cx="56" cy="28" r="8" fill="#efeadd" stroke="#1c2b25"/><path d="M56 20c0-3 2-5 5-5" stroke="#1c2b25"/>'),
+    bouteille:svg('<rect x="46" y="30" width="24" height="38" rx="5" fill="#efeadd" stroke="#1c2b25"/><path d="M51 30l3-9h8l3 9M54 17h8v4h-8z" fill="#fffdf8" stroke="#1c2b25"/><circle cx="88" cy="24" r="7" fill="#efeadd" stroke="#1c2b25"/><path d="M88 12v3M88 33v3M76 24h3M97 24h3M80 16l2 2M94 30l2 2M96 16l-2 2" stroke="#1c2b25" stroke-width="1.8"/>'),
+    film:svg('<rect x="22" y="20" width="54" height="16" rx="8" fill="#efeadd" stroke="#1c2b25"/><ellipse cx="76" cy="28" rx="4" ry="8" fill="#fffdf8" stroke="#1c2b25"/><path d="M26 36l6 22h52l6-14-14-8z" fill="#efeadd" fill-opacity=".5" stroke="#1c2b25" stroke-dasharray="3 3"/><path d="M34 58h48" stroke="#1c2b25"/>'),
+    gourde:svg('<rect x="44" y="28" width="32" height="40" rx="6" fill="#efeadd" stroke="#1c2b25"/><rect x="51" y="20" width="18" height="8" rx="2" fill="#1c2b25"/><circle cx="60" cy="15" r="5" fill="none" stroke="#1c2b25"/><path d="M52 36v24" stroke="#fffdf8" stroke-width="2.2"/>'),
+    geldouche:svg('<rect x="38" y="26" width="44" height="42" rx="8" fill="#efeadd" stroke="#1c2b25"/><path d="M56 26v-8h8v8M50 18h20l3 3" stroke="#1c2b25"/><rect x="45" y="34" width="30" height="26" rx="2" fill="#fffdf8" stroke="#1c2b25" stroke-width="1.4"/><path d="M49 39h22M49 44h22M49 49h22M49 54h16" stroke="#1c2b25" stroke-width="1.5"/>'),
+    savon:svg('<rect x="28" y="32" width="56" height="32" rx="10" fill="#efeadd" stroke="#1c2b25"/><rect x="36" y="40" width="40" height="16" rx="5" fill="#fffdf8" stroke="#1c2b25" stroke-width="1.4"/><circle cx="88" cy="24" r="5" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/><circle cx="98" cy="34" r="3" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/><circle cx="78" cy="18" r="2.5" fill="#e8eff7" stroke="#38699c" stroke-width="1.6"/>'),
+    aerosol:svg('<rect x="34" y="26" width="26" height="42" rx="4" fill="#efeadd" stroke="#1c2b25"/><path d="M38 26l3-8h12l3 8M44 14h6v4h-6z" fill="#fffdf8" stroke="#1c2b25"/><path d="M54 16l22-6M54 18l26 0M54 20l22 7" stroke="#1c2b25" stroke-dasharray="2 3" stroke-width="2"/><circle cx="85" cy="14" r="1.8" fill="#1c2b25"/><circle cx="89" cy="21" r="1.8" fill="#1c2b25"/><circle cx="83" cy="26" r="1.8" fill="#1c2b25"/>'),
+    creme:svg('<path d="M38 18h44l-8 40H46z" fill="#efeadd" stroke="#1c2b25"/><rect x="52" y="58" width="16" height="8" rx="2" fill="#fffdf8" stroke="#1c2b25"/><path d="M53 42c6-10 16-10 18-2-6 8-14 8-18 2z" fill="#1c2b25" stroke="#1c2b25" stroke-width="1.4"/>'),
+    lingettes:svg('<rect x="26" y="34" width="68" height="30" rx="6" fill="#efeadd" stroke="#1c2b25"/><ellipse cx="60" cy="40" rx="14" ry="4" fill="#fffdf8" stroke="#1c2b25"/><path d="M52 38c-2-12 6-20 14-18 6 2 8 10 2 18" fill="#fffdf8" stroke="#1c2b25"/>'),
+    vernis:svg('<rect x="42" y="38" width="36" height="28" rx="5" fill="#efeadd" stroke="#1c2b25"/><rect x="52" y="16" width="16" height="22" rx="2" fill="#1c2b25"/><path d="M47 46h26" stroke="#1c2b25" stroke-width="1.6"/>'),
+    flyerBol:svg('<rect x="14" y="34" width="32" height="22" rx="4" fill="#efeadd" stroke="#1c2b25"/><path d="M18 32l24 26" stroke="#1c2b25" stroke-width="2.2"/><path d="M52 45h14m-4-4 4 4-4 4" stroke="#1c2b25"/><path d="M72 37h34c-2 15-8 22-17 22s-15-7-17-22z" fill="#efeadd" stroke="#1c2b25"/><path d="M83 28c0-3 2-3 2-6M93 28c0-3 2-3 2-6" stroke="#1c2b25" stroke-width="1.7"/>'),
+    flyerScan:svg('<rect x="40" y="12" width="40" height="60" rx="6" fill="#fffdf8" stroke="#1c2b25"/><rect x="46" y="20" width="28" height="38" rx="2" fill="#efeadd" stroke="#1c2b25" stroke-width="1.5"/><path d="M52 30v18M56 30v18M61 30v18M66 30v18" stroke="#1c2b25" stroke-width="1.6"/><path d="M44 39h32" stroke="#1c2b25" stroke-width="2"/><circle cx="60" cy="64" r="2" fill="#1c2b25"/>'),
+    flyerAerer:svg('<rect x="20" y="18" width="80" height="48" rx="4" fill="#e8eff7" stroke="#38699c"/><path d="M20 30v24M100 30v24" stroke="#1c2b25" stroke-width="4"/><path d="M10 42h36M40 37l6 5-6 5M74 42h36M104 37l6 5-6 5" stroke="#1c2b25" stroke-width="2.2"/><path d="M48 42h24" stroke="#38699c" stroke-dasharray="3 3"/>'),
+    lavevaisselle:svg('<rect x="18" y="22" width="84" height="46" rx="6" fill="#e8eff7" stroke="#38699c"/><path d="M26 34h68M26 42h68M26 50h68" stroke="#38699c" stroke-width="1.4"/><path d="M38 30v34M82 30v34" stroke="#38699c" stroke-width="1.4"/><path d="M52 40c0-4 4-4 4-8M64 40c0-4 4-4 4-8" stroke="#1c2b25" stroke-width="2"/><path d="M50 52h24l-3 8H53z" fill="#efeadd" stroke="#1c2b25"/>'),
+    sacvrac:svg('<path d="M42 28h36l6 40H36z" fill="#efeadd" stroke="#1c2b25"/><path d="M48 28c0-8 6-12 12-12s12 4 12 12" stroke="#1c2b25"/><circle cx="52" cy="50" r="5" fill="#efeadd" stroke="#1c2b25"/><circle cx="66" cy="54" r="4" fill="#efeadd" stroke="#1c2b25"/><path d="M58 42l6-8" stroke="#1c2b25"/>'),
+    shampoing:svg('<rect x="40" y="28" width="40" height="42" rx="7" fill="#efeadd" stroke="#1c2b25"/><path d="M52 28v-8h16v8M50 20h20" stroke="#1c2b25"/><path d="M46 38h28M46 44h28M46 50h28M46 56h20" stroke="#1c2b25" stroke-width="1.5"/>'),
+    shampoingSolide:svg('<rect x="30" y="38" width="52" height="26" rx="10" fill="#efeadd" stroke="#1c2b25"/><path d="M38 46h36" stroke="#fffdf8" stroke-width="2"/><circle cx="88" cy="30" r="5" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/><circle cx="96" cy="38" r="3" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/><circle cx="80" cy="24" r="2.5" fill="#e8eff7" stroke="#38699c" stroke-width="1.5"/>'),
+    solaire:svg('<rect x="34" y="34" width="34" height="38" rx="6" fill="#efeadd" stroke="#1c2b25"/><path d="M40 34v-6h22v6M46 28v-4h10v4" fill="#fffdf8" stroke="#1c2b25"/><circle cx="86" cy="40" r="9" fill="#efeadd" stroke="#e8b84b"/><path d="M86 24v4M86 52v4M70 40h4M98 40h4M75 29l3 3M94 48l3 3M97 29l-3 3M78 48l-3 3" stroke="#e8b84b" stroke-width="1.8"/>'),
+    solaireSpray:svg('<rect x="34" y="36" width="34" height="36" rx="6" fill="#efeadd" stroke="#1c2b25"/><path d="M40 36v-6h12v6M46 30v-6h8v6" fill="#fffdf8" stroke="#1c2b25"/><path d="M58 26l8-4M58 30l10 0" stroke="#1c2b25" stroke-width="1.8" stroke-dasharray="2 2"/><circle cx="88" cy="42" r="9" fill="#efeadd" stroke="#e8b84b"/><path d="M88 26v4M88 54v4M72 42h4M100 42h4M77 31l3 3M95 51l3 3M98 31l-3 3M80 51l-3 3" stroke="#e8b84b" stroke-width="1.8"/>'),
+    huile:svg('<rect x="44" y="32" width="30" height="38" rx="6" fill="#efeadd" stroke="#1c2b25"/><rect x="50" y="20" width="18" height="12" rx="3" fill="#1c2b25"/><path d="M59 20v-7" stroke="#1c2b25" stroke-width="3"/><path d="M52 44h14" stroke="#1c2b25" stroke-width="1.6"/><circle cx="88" cy="52" r="7" fill="#efeadd" stroke="#1c2b25"/><path d="M88 45c0-4 3-6 5-5" stroke="#1c2b25"/>'),
+    plancheBois:svg('<rect x="20" y="24" width="64" height="44" rx="8" fill="#efeadd" stroke="#1c2b25"/><circle cx="76" cy="46" r="5" fill="#fffdf8" stroke="#1c2b25"/><path d="M28 34h36" stroke="#1c2b25" stroke-width="1.4"/><path d="M30 56l44-24" stroke="#1c2b25" stroke-width="3"/><path d="M74 32l8-4-4 8" fill="#efeadd" stroke="#1c2b25"/>')
   };
 
   /* ---------- Les 22 objets, verbatim pour les 14 d'origine ---------- */
@@ -681,15 +668,15 @@
      why:"Chaleur + plastique = migration de phtalates et bisphénols vers le plat.",alt:"Bol en verre ou assiette",price:"0 € (déjà chez toi)"},
     {id:2,zone:"Cuisine",icon:"bocal",name:"Bocal en verre (conserve / récup)",verdict:"ok",
      why:"Le verre est totalement inerte : zéro migration à chaud comme à froid.",alt:"Réutiliser ses bocaux de sauce",price:"0 € (récup)"},
-    {id:3,zone:"Cuisine",icon:"teflon",name:"Poêle antiadhésive rayée (Téflon)",verdict:"avoid",
-     why:"Revêtement usé ou surchauffé = risque de relargage de composés perfluorés (PFAS).",alt:"Poêle inox ou fonte d'occasion",price:"15–25 € (dure 10 ans+)"},
+    {id:3,zone:"Cuisine",icon:"teflon",name:"Poêle antiadhésive (Téflon)",verdict:"avoid",
+     why:"Surchauffée ou rayée, elle peut relâcher des composés perfluorés (PFAS).",alt:"Poêle inox ou fonte d'occasion",price:"15–25 € (dure 10 ans+)"},
     {id:4,zone:"Cuisine",icon:"inox",name:"Casserole en inox",verdict:"ok",
      why:"Matériau neutre, sans revêtement fluoré, stable à haute température.",alt:"Inox ou fonte brute",price:"Achat unique durable"},
     {id:5,zone:"Cuisine",icon:"vrac",name:"Légumes de saison en vrac",verdict:"ok",
      why:"Moins d'emballages plastiques ; laver à l'eau + vinaigre ou bicarbonate retire les résidus.",alt:"Saison + éplucher si non bio",price:"~1,50–2,50 €/kg"},
     {id:6,zone:"Cuisine",icon:"bouteille",name:"Bouteille plastique au soleil",verdict:"avoid",
      why:"Chaleur + UV + temps = migration accélérée dans l'eau (voiture, sac au soleil).",alt:"Gourde inox réutilisable",price:"10–15 € (amortie en 3 sem.)"},
-    {id:7,zone:"Cuisine",icon:"film",name:"Film plastique alimentaire",verdict:"swap",
+    {id:7,zone:"Cuisine",icon:"film",name:"Film plastique alimentaire",verdict:"avoid",
      why:"En contact avec des aliments tièdes ou gras, il favorise le passage de plastifiants.",alt:"Assiette retournée ou cire d'abeille",price:"0 € (assiette) / ~4 €"},
     {id:8,zone:"Cuisine",icon:"gourde",name:"Gourde en inox",verdict:"ok",
      why:"Sans bisphénol ni phtalate, lavable à l'infini, zéro déchet.",alt:"Gourde inox simple paroi",price:"10–15 € vs ~15 €/mois en bouteilles"},
@@ -699,7 +686,7 @@
      why:"Réutilisable, il évite les sacs plastiques à usage unique.",alt:"Garder un sac propre dans son sac",price:"~3 € (amorti vite)"},
     {id:20,zone:"Cuisine",icon:"plancheBois",name:"Planche à découper en bois",verdict:"ok",
      why:"Contrairement au plastique usé, le bois ne libère pas de micro-morceaux dans les plats.",alt:"Laver à la main à l'eau chaude et au savon",price:"5–10 € (ou déjà à la maison)"},
-    {id:11,zone:"Salle de bain",icon:"geldouche",name:"Gel douche parfumé (liste INCI longue)",verdict:"swap",
+    {id:11,zone:"Salle de bain",icon:"geldouche",name:"Gel douche parfumé (liste INCI longue)",verdict:"avoid",
      why:"Multiplication des parfums de synthèse (phtalates possibles) et conservateurs.",alt:"Savon solide à liste courte",price:"2–3 € (vs 3–4 € le gel)"},
     {id:12,zone:"Salle de bain",icon:"savon",name:"Savon solide (3 ingrédients)",verdict:"ok",
      why:"Formule minimaliste sans conservateurs liquides, zéro flacon plastique.",alt:"Savon surgras / Marseille simple",price:"2–3 € · dure 2× plus longtemps"},
@@ -707,17 +694,17 @@
      why:"Gaz propulseurs et parfums dispersés en fines gouttelettes directement inhalées.",alt:"Déodorant bille ou stick écolabel",price:"3–5 €"},
     {id:14,zone:"Salle de bain",icon:"creme",name:"Crème avec écolabel vérifié",verdict:"ok",
      why:"Cosmétique BIO, Ecocert ou EU Ecolabel excluent les substances suspectées PE.",alt:"Vérifier le logo officiel",price:"4–7 € en grande surface"},
-    {id:15,zone:"Salle de bain",icon:"lingettes",name:"Lingettes démaquillantes jetables",verdict:"swap",
+    {id:15,zone:"Salle de bain",icon:"lingettes",name:"Lingettes démaquillantes jetables",verdict:"avoid",
      why:"Imprégnées de conservateurs et parfums sans rinçage qui restent sur la peau.",alt:"Carrés lavables + eau/huile",price:"~5 € le lot réutilisable"},
-    {id:16,zone:"Salle de bain",icon:"vernis",name:"Vernis à ongles conventionnel",verdict:"swap",
+    {id:16,zone:"Salle de bain",icon:"vernis",name:"Vernis à ongles conventionnel",verdict:"avoid",
      why:"Solvants volatils et plastifiants (phtalates) respirés surtout pendant la pose.",alt:"Aérer pendant la pose ou vernis biosourcé",price:"0 € (aération) / ~6 €"},
-    {id:17,zone:"Salle de bain",icon:"shampoing",name:"Shampoing à liste INCI longue",verdict:"swap",
+    {id:17,zone:"Salle de bain",icon:"shampoing",name:"Shampoing à liste INCI longue",verdict:"avoid",
      why:"Parfums de synthèse et conservateurs suspects, même rincés.",alt:"Shampoing solide à liste courte",price:"3–5 €"},
     {id:18,zone:"Salle de bain",icon:"shampoingSolide",name:"Shampoing solide (liste courte)",verdict:"ok",
      why:"Formule minimaliste et sans flacon plastique.",alt:"Shampoing solide doux",price:"4–6 € · dure 2× plus longtemps"},
-    {id:19,zone:"Salle de bain",icon:"solaireSpray",name:"Crème solaire en spray",verdict:"swap",
+    {id:19,zone:"Salle de bain",icon:"solaireSpray",name:"Crème solaire en spray",verdict:"avoid",
      why:"Le spray disperse parfums et filtres dans l'air ; la crème en tube limite l'inhalation.",alt:"Crème solaire en tube",price:"8–12 €"},
-    {id:21,zone:"Salle de bain",icon:"aerosol",name:"Mousse à raser en bombe",verdict:"swap",
+    {id:21,zone:"Salle de bain",icon:"aerosol",name:"Mousse à raser en bombe",verdict:"avoid",
      why:"Gaz propulseur + parfums : un mélange peu idéal sur une peau fraîchement rasée.",alt:"Savon à raser solide ou savon doux qui mousse",price:"3–5 € (dure des mois)"},
     {id:22,zone:"Salle de bain",icon:"huile",name:"Huile végétale pure (amande douce, jojoba…)",verdict:"ok",
      why:"Un seul ingrédient naturel qui démaquille et hydrate sans ajout caché.",alt:"Rien à changer, c'est un basique multi-usage",price:"5–7 € (dure des mois)"}
@@ -725,7 +712,6 @@
 
   var VERDICTS={
     avoid:{label:"À éviter",mark:"✕"},
-    swap:{label:"Je remplace",mark:"⇄"},
     ok:{label:"Je continue",mark:"✓"}
   };
 
@@ -845,7 +831,6 @@
   var backFace=document.getElementById("backFace");
   var stamps={
     avoid:document.getElementById("stampAvoid"),
-    swap:document.getElementById("stampSwap"),
     ok:document.getElementById("stampOk")
   };
   function setVar(name,value){card.style.setProperty(name,value);}
@@ -885,6 +870,7 @@
       String(index+1).padStart(2,"0")+" / "+String(deck.length).padStart(2,"0");
     document.getElementById("progressFill").style.width=((index+1)/deck.length*100)+"%";
     document.getElementById("progressLabel").textContent=(index+1)+" / "+deck.length;
+    document.getElementById("nextBtn").textContent=(index===deck.length-1)?"Terminer le quizz ✓":"Objet suivant →";
     document.getElementById("actions").classList.remove("hidden");
     backFace.scrollTop=0;
     frontFace.removeAttribute("inert");
@@ -911,9 +897,6 @@
     }else if(horizontal&&dx>0){
       strength=Math.min(1,Math.max(0,(dx-20)/80));
       stamps.ok.style.opacity=strength;
-    }else if(dy<0){
-      strength=Math.min(1,Math.max(0,(-dy-12)/60));
-      stamps.swap.style.opacity=strength;
     }
   }
 
@@ -934,8 +917,7 @@
     setVar("--dur","300ms");
     var dist=Math.max(window.innerWidth,window.innerHeight)*0.9;
     if(choice==="avoid"){setVar("--tx",(-dist)+"px");setVar("--ty","-40px");setVar("--rot","-22deg");}
-    else if(choice==="ok"){setVar("--tx",dist+"px");setVar("--ty","-40px");setVar("--rot","22deg");}
-    else{setVar("--tx",(dx*0.15)+"px");setVar("--ty",(-dist)+"px");setVar("--rot",Math.max(-8,Math.min(8,dx*0.03))+"deg");}
+    else{setVar("--tx",dist+"px");setVar("--ty","-40px");setVar("--rot","22deg");}
     card.style.opacity="0";
 
     window.setTimeout(function(){
@@ -954,7 +936,7 @@
       choiceBadge.textContent=u.mark+" "+u.label;
       choiceBadge.className="verdict choice "+choice;
       backFace.setAttribute("data-choice",choice);
-      backFace.style.borderColor=({avoid:"var(--clay)",swap:"var(--ochre)",ok:"var(--green)"})[choice];
+      backFace.style.borderColor=(choice==="avoid"?"var(--clay)":"var(--green)");
       backFace.style.borderWidth="4px";
       var reaction=document.getElementById("reaction");
       reaction.textContent=correct?"Bonne réponse":"Mauvaise réponse";
@@ -1009,14 +991,9 @@
   function finishDrag(e){
     if(!drag||e.pointerId!==drag.id)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    var dt=Math.max(1,e.timeStamp-(drag.lt||e.timeStamp));
-    var vy=(drag.ly===undefined?0:(e.clientY-drag.ly))/dt;
     drag=null;
     var horizontal=Math.abs(dx)>=Math.abs(dy);
-    var upFlick=dy<-40&&vy<-0.5;
-    if(upFlick)choose("swap",dx,dy);
-    else if(horizontal&&Math.abs(dx)>90)choose(dx<0?"avoid":"ok",dx,dy);
-    else if(!horizontal&&dy<-70)choose("swap",dx,dy);
+    if(horizontal&&Math.abs(dx)>90)choose(dx<0?"avoid":"ok",dx,dy);
     else springBack();
   }
   card.addEventListener("pointerup",finishDrag);
@@ -1025,7 +1002,6 @@
   });
 
   document.getElementById("btn-avoid").addEventListener("click",function(){choose("avoid",-300,0);});
-  document.getElementById("btn-swap").addEventListener("click",function(){choose("swap",0,-300);});
   document.getElementById("btn-ok").addEventListener("click",function(){choose("ok",300,0);});
   document.getElementById("nextBtn").addEventListener("click",next);
   document.getElementById("backBtn").addEventListener("click",function(){stopConfetti();show("home");renderCounter();});
@@ -1037,7 +1013,6 @@
     if(locked&&e.key==="Enter"){next();return;}
     if(locked)return;
     if(e.key==="ArrowLeft")choose("avoid",-300,0);
-    else if(e.key==="ArrowUp"){e.preventDefault();choose("swap",0,-300);}
     else if(e.key==="ArrowRight")choose("ok",300,0);
   });
 
