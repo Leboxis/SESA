@@ -361,7 +361,7 @@
   }
   .next-student:active{transform:scale(.97)}
 
-  #closure{position:relative}
+  #home,#closure{position:relative}
   .stats-btn{
     position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;
     width:48px;height:48px;border-radius:50%;
@@ -468,6 +468,14 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <section id="home" class="screen active" aria-label="Accueil">
+  <button type="button" class="stats-btn" id="statsBtnHome" aria-label="Voir les statistiques">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/>
+      <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/>
+      <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/>
+      <path d="M4 20h14"/>
+    </svg>
+  </button>
   <h1>Range ton placard&nbsp;!</h1>
   <p class="subtitle">2 min pour repérer les pièges du quotidien.</p>
   <div class="counter-badge" id="counterBadge">
@@ -1106,11 +1114,14 @@
     stopConfetti();
     show("home");renderCounter();
   });
-  document.getElementById("statsBtn").addEventListener("click",function(){
-    stopConfetti();
-    renderStats();
-    show("stats");
-  });
+  function openStats(){
+    var code=window.prompt("Code de l'équipe du stand (4 chiffres) :");
+    if(code===null)return;
+    if(code==="1512"){stopConfetti();renderStats();show("stats");}
+    else window.alert("Code incorrect.");
+  }
+  document.getElementById("statsBtn").addEventListener("click",openStats);
+  document.getElementById("statsBtnHome").addEventListener("click",openStats);
   document.getElementById("statsBack").addEventListener("click",function(){
     show("home");renderCounter();
   });
