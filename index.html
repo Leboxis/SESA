@@ -274,20 +274,20 @@
     font-size:11px;font-weight:900;letter-spacing:.13em;
     text-transform:uppercase;color:var(--answer-ink);margin-bottom:3px;
   }
-  .why-block{width:100%;margin-top:16px}
-  .why{font-size:clamp(14px,2.2vw,16px);line-height:1.45;font-weight:600}
+  .why-block{width:100%;margin-top:20px}
+  .why{font-size:clamp(16px,2.8vw,20px);line-height:1.5;font-weight:600}
   .alt-box{
-    width:100%;
+    width:100%;margin-top:24px;
     background:var(--answer-soft);border:1.5px solid var(--answer-line);
-    border-radius:16px;padding:12px 14px;
+    border-radius:14px;padding:10px 12px;
   }
   .alt-box .mini-label{margin-bottom:4px}
-  .alt-box b{display:block;font-size:clamp(15px,2.4vw,18px);line-height:1.25}
+  .alt-box b{display:block;font-size:clamp(13px,2vw,15px);line-height:1.25}
   .price{
-    display:inline-block;margin-top:7px;
+    display:inline-block;margin-top:6px;
     background:var(--card);border:1px solid var(--answer-line);
-    border-radius:9px;padding:4px 10px;
-    font-size:13px;font-weight:900;color:var(--answer-ink);
+    border-radius:8px;padding:3px 8px;
+    font-size:12px;font-weight:900;color:var(--answer-ink);
   }
   .next-btn{
     width:100%;min-height:56px;margin-top:14px;
@@ -936,7 +936,7 @@
       choiceBadge.textContent=u.mark+" "+u.label;
       choiceBadge.className="verdict choice "+choice;
       backFace.setAttribute("data-choice",choice);
-      backFace.style.borderColor=(choice==="avoid"?"var(--clay)":"var(--green)");
+      backFace.style.borderColor=(correct?"var(--green)":"var(--clay)");
       backFace.style.borderWidth="4px";
       var reaction=document.getElementById("reaction");
       reaction.textContent=correct?"Bonne réponse":"Mauvaise réponse";
